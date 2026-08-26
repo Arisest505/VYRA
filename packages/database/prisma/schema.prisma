@@ -1,0 +1,1112 @@
+// VYRA — Prisma schema
+// El código define las reglas, el administrador define el contenido.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ────────────────────────────────────────────────────────────
+// ENUMS
+// ────────────────────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+  MODERATOR
+  EDITOR
+  SUPPORT
+  FINANCE
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  DELETED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  BLOCKED
+}
+
+enum VerificationType {
+  EMAIL
+  PHONE
+  IDENTITY
+  PAYMENT
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum CollectionType {
+  STANDARD
+  SEASONAL
+  EVENT
+  PROMOTIONAL
+  LIMITED
+  SPECIAL
+  SECRET
+}
+
+enum PublishStatus {
+  DRAFT
+  REVIEW
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum CardStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PackStatus {
+  DRAFT
+  SCHEDULED
+  ACTIVE
+  ARCHIVED
+}
+
+enum EventType {
+  LORE_QUIZ
+  COLLECTING
+  TEMPORAL
+  SPECIAL
+  CHALLENGE
+  COMMUNITY
+}
+
+enum MissionType {
+  OPEN_PACKS
+  DISCOVER_CARDS
+  VISIT_LORE
+  COMPLETE_COLLECTION
+  ANSWER_QUESTION
+  LOGIN
+  CUSTOM
+}
+
+enum InventoryItemType {
+  PACK
+  AVATAR
+  FRAME
+  BACKGROUND
+  ICON
+  BADGE
+  TITLE
+  OTHER
+}
+
+enum AcquisitionSource {
+  PACK
+  MISSION
+  EVENT
+  REWARD
+  PURCHASE
+  ADMIN
+  PROMOTION
+  COLLECTION
+  SYSTEM
+}
+
+enum LedgerType {
+  CREDIT
+  DEBIT
+}
+
+enum RewardType {
+  POINTS
+  PACK
+  CARD
+  COSMETIC
+  BADGE
+  TITLE
+  OTHER
+}
+
+enum RewardGrantStatus {
+  PENDING
+  GRANTED
+  FAILED
+}
+
+enum CosmeticType {
+  AVATAR
+  FRAME
+  BACKGROUND
+  ICON
+  BADGE
+  TITLE
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  MERCADOPAGO
+  STRIPE
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum OrderItemType {
+  PACK
+  CARD
+  COSMETIC
+}
+
+enum RedemptionStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  FULFILLED
+  REJECTED
+  CANCELLED
+}
+
+enum WithdrawalStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  PROCESSING
+  PAID
+  REJECTED
+  CANCELLED
+}
+
+enum LoreStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+enum QuestionDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum RankCategory {
+  UNIQUE_CARDS
+  COLLECTION_PERCENT
+  MASTER_COLLECTIONS
+  RARITY
+  POINTS
+  EVENTS
+  ACHIEVEMENTS
+  GENERAL
+}
+
+enum IdempotencyStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// ────────────────────────────────────────────────────────────
+// IDENTITY & AUTH
+// ────────────────────────────────────────────────────────────
+
+model User {
+  id            String     @id @default(cuid())
+  name          String?
+  email         String     @unique
+  emailVerified DateTime?
+  image         String?
+  username      String?    @unique
+  passwordHash  String?
+  role          Role       @default(USER)
+  status        UserStatus @default(ACTIVE)
+  riskLevel     RiskLevel  @default(LOW)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
+
+  accounts            Account[]
+  sessions            Session[]
+  profile             Profile?
+  verifications       Verification[]
+  fraudSignals        FraudSignal[]
+  devices             DeviceFingerprint[]
+  inventoryItems      InventoryItem[]
+  cardOwnerships      CardOwnership[]
+  missionProgress     MissionProgress[]
+  eventParticipations EventParticipation[]
+  packOpenings        PackOpening[]
+  pointsLedger        PointsLedger[]
+  rewardGrants        RewardGrant[]
+  userCosmetics       UserCosmetic[]
+  equipment           UserEquipment?
+  orders              Order[]
+  redemptions         Redemption[]
+  withdrawals         Withdrawal[]
+  userAchievements    UserAchievement[]
+  rankingEntries      RankingEntry[]
+  auditLogs           AuditLog[]
+  notifications       Notification[]
+
+  @@index([status])
+  @@index([riskLevel])
+}
+
+// Auth.js adapter models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  level     Int      @default(1)
+  points    Int      @default(0)
+  bio       String?
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ────────────────────────────────────────────────────────────
+// TRUST / IDENTITY / ANTI-FRAUD
+// ────────────────────────────────────────────────────────────
+
+model Verification {
+  id         String             @id @default(cuid())
+  userId     String
+  type       VerificationType
+  status     VerificationStatus @default(PENDING)
+  value      String?
+  provider   String?
+  verifiedAt DateTime?
+  expiresAt  DateTime?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+}
+
+model FraudSignal {
+  id        String   @id @default(cuid())
+  userId    String?
+  type      String
+  score     Int
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+model DeviceFingerprint {
+  id          String   @id @default(cuid())
+  userId      String?
+  fingerprint String   @unique
+  trustScore  Int      @default(0)
+  firstSeen   DateTime @default(now())
+  lastSeen    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+// ────────────────────────────────────────────────────────────
+// CATALOG
+// ────────────────────────────────────────────────────────────
+
+model Core {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  name        String
+  description String?
+  creatures   Creature[]
+}
+
+model Creature {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  species     String?
+  coreId      String?
+  biome       String?
+  description String?  @db.Text
+  behavior    String?  @db.Text
+  loreSummary String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  core        Core?       @relation(fields: [coreId], references: [id], onDelete: SetNull)
+  evolutions  Evolution[] @relation("CreatureEvolves")
+  evolvesFrom Evolution[] @relation("CreatureEvolvesTo")
+  cards       Card[]
+
+  @@index([coreId])
+}
+
+model Evolution {
+  id          String  @id @default(cuid())
+  creatureId  String
+  evolvesToId String?
+  stage       Int     @default(1)
+  name        String?
+
+  creature  Creature  @relation("CreatureEvolves", fields: [creatureId], references: [id], onDelete: Cascade)
+  evolvesTo Creature? @relation("CreatureEvolvesTo", fields: [evolvesToId], references: [id], onDelete: SetNull)
+
+  @@index([creatureId])
+}
+
+model Generation {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  order       Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  collections Collection[]
+  cards       Card[]
+  packs       Pack[]
+}
+
+model Season {
+  id       String    @id @default(cuid())
+  code     String    @unique
+  name     String
+  startsAt DateTime?
+  endsAt   DateTime?
+}
+
+model Collection {
+  id                  String         @id @default(cuid())
+  code                String         @unique
+  name                String
+  type                CollectionType @default(STANDARD)
+  description         String?        @db.Text
+  bannerUrl           String?
+  generationId        String?
+  status              PublishStatus  @default(DRAFT)
+  startsAt            DateTime?
+  endsAt              DateTime?
+  rewards             Json?
+  masteryRequirements Json?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  generation Generation? @relation(fields: [generationId], references: [id], onDelete: SetNull)
+  cards      Card[]
+  packs      Pack[]
+
+  @@index([generationId])
+  @@index([status])
+}
+
+model Rarity {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  order       Int
+  probability Decimal? @db.Decimal(10, 6)
+  color       String?
+  animation   String?
+  effects     Json?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cards     Card[]
+  cosmetics Cosmetic[]
+}
+
+model Variant {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  order       Int
+  probability Decimal? @db.Decimal(10, 6)
+  frame       String?
+  animation   String?
+  effects     Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cardVariants CardVariant[]
+}
+
+model Card {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  creatureId   String
+  generationId String
+  collectionId String
+  number       Int
+  rarityId     String
+  isSecret     Boolean    @default(false)
+  pricePoints  Int?
+  priceAmount  Decimal?   @db.Decimal(10, 2)
+  status       CardStatus @default(DRAFT)
+  publishedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  creature   Creature      @relation(fields: [creatureId], references: [id], onDelete: Cascade)
+  generation Generation    @relation(fields: [generationId], references: [id], onDelete: Restrict)
+  collection Collection    @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  rarity     Rarity        @relation(fields: [rarityId], references: [id], onDelete: Restrict)
+  variants   CardVariant[]
+
+  @@unique([collectionId, number])
+  @@index([generationId])
+  @@index([collectionId])
+  @@index([rarityId])
+}
+
+model CardVariant {
+  id          String   @id @default(cuid())
+  cardId      String
+  variantId   String
+  artUrl      String?
+  animation   String?
+  effects     Json?
+  probability Decimal? @db.Decimal(10, 6)
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  card       Card            @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  variant    Variant         @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  ownerships CardOwnership[]
+
+  @@unique([cardId, variantId])
+  @@index([variantId])
+}
+
+// ────────────────────────────────────────────────────────────
+// PACKS & DROP ENGINE
+// ────────────────────────────────────────────────────────────
+
+model Pack {
+  id                   String     @id @default(cuid())
+  code                 String     @unique
+  name                 String
+  description          String?
+  imageUrl             String?
+  priceAmount          Decimal    @db.Decimal(10, 2)
+  priceCurrency        String     @default("PEN")
+  allowsPointsPurchase Boolean    @default(false)
+  pointsPrice          Int?
+  cardCount            Int        @default(5)
+  collectionId         String?
+  generationId         String?
+  status               PackStatus @default(DRAFT)
+  startsAt             DateTime?
+  endsAt               DateTime?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  collection Collection?   @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  generation Generation?   @relation(fields: [generationId], references: [id], onDelete: SetNull)
+  slots      PackSlot[]
+  rules      PackRule[]
+  openings   PackOpening[]
+
+  @@index([collectionId])
+  @@index([status])
+}
+
+model PackSlot {
+  id          String   @id @default(cuid())
+  packId      String
+  index       Int
+  minRarityId String?
+  maxRarityId String?
+  variantIds  String[]
+  weights     Json?
+  createdAt   DateTime @default(now())
+
+  pack Pack @relation(fields: [packId], references: [id], onDelete: Cascade)
+
+  @@unique([packId, index])
+}
+
+model PackRule {
+  id        String   @id @default(cuid())
+  packId    String
+  type      String
+  config    Json?
+  createdAt DateTime @default(now())
+
+  pack Pack @relation(fields: [packId], references: [id], onDelete: Cascade)
+
+  @@index([packId])
+}
+
+model PackOpening {
+  id             String            @id @default(cuid())
+  packId         String
+  userId         String
+  idempotencyKey String            @unique
+  seed           String?
+  result         Json?
+  source         AcquisitionSource @default(PACK)
+  createdAt      DateTime          @default(now())
+
+  pack Pack @relation(fields: [packId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([packId])
+}
+
+// ────────────────────────────────────────────────────────────
+// INVENTORY
+// ────────────────────────────────────────────────────────────
+
+model InventoryItem {
+  id         String            @id @default(cuid())
+  userId     String
+  type       InventoryItemType
+  refId      String
+  quantity   Int               @default(1)
+  source     AcquisitionSource
+  sourceRef  String?
+  acquiredAt DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, refId])
+}
+
+model CardOwnership {
+  id              String   @id @default(cuid())
+  userId          String
+  cardId          String
+  variantId       String
+  quantity        Int      @default(1)
+  firstAcquiredAt DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardVariant CardVariant @relation(fields: [cardId, variantId], references: [cardId, variantId], onDelete: Cascade)
+
+  @@unique([userId, cardId, variantId])
+  @@index([userId, cardId])
+}
+
+// ────────────────────────────────────────────────────────────
+// PROGRESSION: MISSIONS & EVENTS
+// ────────────────────────────────────────────────────────────
+
+model Mission {
+  id           String        @id @default(cuid())
+  code         String        @unique
+  name         String
+  description  String?
+  type         MissionType
+  objective    Json
+  rewardPoints Int?
+  reward       Json?
+  startsAt     DateTime?
+  endsAt       DateTime?
+  status       PublishStatus @default(DRAFT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  progresses MissionProgress[]
+
+  @@index([status])
+}
+
+model MissionProgress {
+  id          String    @id @default(cuid())
+  missionId   String
+  userId      String
+  progress    Int       @default(0)
+  completed   Boolean   @default(false)
+  claimed     Boolean   @default(false)
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  mission Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([missionId, userId])
+}
+
+model Event {
+  id              String        @id @default(cuid())
+  code            String        @unique
+  name            String
+  description     String?       @db.Text
+  bannerUrl       String?
+  type            EventType     @default(SPECIAL)
+  status          PublishStatus @default(DRAFT)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  rules           Json?
+  rewards         Json?
+  maxParticipants Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  questions      Question[]
+  participations EventParticipation[]
+
+  @@index([status])
+}
+
+model EventParticipation {
+  id            String   @id @default(cuid())
+  eventId       String
+  userId        String
+  score         Int      @default(0)
+  completed     Boolean  @default(false)
+  claimedReward Boolean  @default(false)
+  joinedAt      DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+model Question {
+  id           String             @id @default(cuid())
+  eventId      String?
+  code         String             @unique
+  prompt       String             @db.Text
+  difficulty   QuestionDifficulty @default(MEDIUM)
+  rewardPoints Int?
+  maxAttempts  Int                @default(1)
+  timeLimitSec Int?
+  createdAt    DateTime           @default(now())
+
+  event   Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  answers Answer[]
+
+  @@index([eventId])
+}
+
+model Answer {
+  id         String  @id @default(cuid())
+  questionId String
+  text       String
+  isCorrect  Boolean @default(false)
+  order      Int
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+// ────────────────────────────────────────────────────────────
+// LORE
+// ────────────────────────────────────────────────────────────
+
+model LoreChapter {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  title        String
+  content      String     @db.Text
+  coverUrl     String?
+  order        Int
+  status       LoreStatus @default(DRAFT)
+  publishedAt  DateTime?
+  creatureId   String?
+  generationId String?
+  eventId      String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  media LoreMedia[]
+
+  @@index([status])
+}
+
+model LoreMedia {
+  id        String  @id @default(cuid())
+  chapterId String
+  type      String
+  key       String
+  url       String
+  caption   String?
+  order     Int
+
+  chapter LoreChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId])
+}
+
+// ────────────────────────────────────────────────────────────
+// ECONOMY
+// ────────────────────────────────────────────────────────────
+
+model PointsLedger {
+  id           String     @id @default(cuid())
+  userId       String
+  amount       Int
+  type         LedgerType
+  source       String
+  sourceRef    String?
+  balanceAfter Int
+  metadata     Json?
+  createdAt    DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model IdempotencyKey {
+  key       String            @id
+  operation String
+  status    IdempotencyStatus @default(PROCESSING)
+  refId     String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([operation, createdAt])
+}
+
+// ────────────────────────────────────────────────────────────
+// REWARDS
+// ────────────────────────────────────────────────────────────
+
+model Reward {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  type        RewardType
+  amount      Int?
+  refId       String?
+  description String?
+  createdAt   DateTime   @default(now())
+
+  grants RewardGrant[]
+}
+
+model RewardGrant {
+  id             String            @id @default(cuid())
+  rewardId       String
+  userId         String
+  idempotencyKey String            @unique
+  status         RewardGrantStatus @default(PENDING)
+  grantedAt      DateTime?
+  createdAt      DateTime          @default(now())
+
+  reward Reward @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ────────────────────────────────────────────────────────────
+// COSMETICS
+// ────────────────────────────────────────────────────────────
+
+model Cosmetic {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  name        String
+  type        CosmeticType
+  imageUrl    String?
+  pricePoints Int?
+  priceAmount Decimal?     @db.Decimal(10, 2)
+  rarityId    String?
+  available   Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  rarity Rarity?        @relation(fields: [rarityId], references: [id], onDelete: SetNull)
+  users  UserCosmetic[]
+
+  @@index([type])
+}
+
+model UserCosmetic {
+  id         String   @id @default(cuid())
+  userId     String
+  cosmeticId String
+  acquiredAt DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cosmetic Cosmetic @relation(fields: [cosmeticId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cosmeticId])
+}
+
+model UserEquipment {
+  id                   String  @id @default(cuid())
+  userId               String  @unique
+  avatarCosmeticId     String?
+  frameCosmeticId      String?
+  backgroundCosmeticId String?
+  iconCosmeticId       String?
+  badgeCosmeticId      String?
+  titleCosmeticId      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ────────────────────────────────────────────────────────────
+// COMMERCE
+// ────────────────────────────────────────────────────────────
+
+model Order {
+  id              String           @id @default(cuid())
+  userId          String
+  status          OrderStatus      @default(PENDING)
+  totalAmount     Decimal          @db.Decimal(10, 2)
+  currency        String           @default("PEN")
+  provider        PaymentProvider?
+  providerOrderId String?          @unique
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items    OrderItem[]
+  payments Payment[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String        @id @default(cuid())
+  orderId   String
+  type      OrderItemType
+  refId     String
+  quantity  Int           @default(1)
+  unitPrice Decimal       @db.Decimal(10, 2)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Payment {
+  id                String          @id @default(cuid())
+  orderId           String
+  provider          PaymentProvider
+  status            PaymentStatus   @default(PENDING)
+  providerPaymentId String?         @unique
+  amount            Decimal         @db.Decimal(10, 2)
+  currency          String          @default("PEN")
+  idempotencyKey    String          @unique
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  order  Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  events PaymentEvent[]
+
+  @@index([orderId])
+}
+
+model PaymentEvent {
+  id        String   @id @default(cuid())
+  paymentId String
+  type      String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentId])
+}
+
+model Redemption {
+  id          String           @id @default(cuid())
+  userId      String
+  type        String
+  pointsCost  Int
+  status      RedemptionStatus @default(REQUESTED)
+  description String?
+  requestedAt DateTime         @default(now())
+  reviewedAt  DateTime?
+  fulfilledAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Withdrawal {
+  id            String           @id @default(cuid())
+  userId        String
+  amount        Decimal          @db.Decimal(10, 2)
+  currency      String           @default("PEN")
+  status        WithdrawalStatus @default(REQUESTED)
+  paymentMethod String?
+  providerRef   String?
+  requestedAt   DateTime         @default(now())
+  processedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+// ────────────────────────────────────────────────────────────
+// GAMIFICATION
+// ────────────────────────────────────────────────────────────
+
+model Achievement {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  description  String?
+  iconUrl      String?
+  condition    Json?
+  rewardPoints Int?
+  reward       Json?
+  createdAt    DateTime @default(now())
+
+  users UserAchievement[]
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  earnedAt      DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+}
+
+model Ranking {
+  id        String       @id @default(cuid())
+  code      String       @unique
+  name      String
+  category  RankCategory @default(GENERAL)
+  config    Json?
+  updatedAt DateTime     @updatedAt
+
+  entries RankingEntry[]
+}
+
+model RankingEntry {
+  id        String   @id @default(cuid())
+  rankingId String
+  userId    String
+  score     Int
+  rank      Int
+  updatedAt DateTime @updatedAt
+
+  ranking Ranking @relation(fields: [rankingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([rankingId, userId])
+  @@index([rankingId, rank])
+}
+
+// ────────────────────────────────────────────────────────────
+// ADMIN / AUDIT / NOTIFICATIONS
+// ────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String?
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  userAgent String?
+  reference String?
+  createdAt DateTime @default(now())
+
+  admin User? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String?
+  data      Json?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}

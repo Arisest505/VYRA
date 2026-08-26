@@ -1,0 +1,340 @@
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+async function main(): Promise<void> {
+  // ── Rarities ──────────────────────────────────────────────
+  const rarities = [
+    { code: "C", name: "Common", order: 1, probability: 60 },
+    { code: "PC", name: "Premium Common", order: 2, probability: 25 },
+    { code: "R", name: "Rare", order: 3, probability: 10 },
+    { code: "MR", name: "Mythic Rare", order: 4, probability: 3.5 },
+    { code: "ER", name: "Epic Rare", order: 5, probability: 1.2 },
+    { code: "U", name: "Ultra", order: 6, probability: 0.3 },
+  ];
+  for (const r of rarities) {
+    await prisma.rarity.upsert({ where: { code: r.code }, update: r, create: r });
+  }
+
+  // ── Variants ─────────────────────────────────────────────
+  const variants = [
+    { code: "NORMAL", name: "Normal", order: 1, probability: 70 },
+    { code: "HOLO", name: "Holo", order: 2, probability: 20 },
+    { code: "FULL_ART", name: "Full Art", order: 3, probability: 7 },
+    { code: "SPECIAL_ART", name: "Special Art", order: 4, probability: 2.5 },
+    { code: "ANIMATED", name: "Animated", order: 5, probability: 0.5 },
+  ];
+  for (const v of variants) {
+    await prisma.variant.upsert({ where: { code: v.code }, update: v, create: v });
+  }
+
+  // ── Cores ────────────────────────────────────────────────
+  const cores = [
+    { code: "AETHER", name: "Aether" },
+    { code: "PYROS", name: "Pyros" },
+    { code: "TERRA", name: "Terra" },
+    { code: "AQUA", name: "Aqua" },
+    { code: "UMBRA", name: "Umbra" },
+    { code: "LUMEN", name: "Lumen" },
+  ];
+  for (const c of cores) {
+    await prisma.core.upsert({ where: { code: c.code }, update: c, create: c });
+  }
+
+  // ── Generation ───────────────────────────────────────────
+  const generation = await prisma.generation.upsert({
+    where: { code: "G01" },
+    update: { name: "Generación 01" },
+    create: {
+      code: "G01",
+      name: "Generación 01",
+      description: "La primera generación del universo VYRA.",
+      order: 1,
+    },
+  });
+
+  // ── Collection ───────────────────────────────────────────
+  const collection = await prisma.collection.upsert({
+    where: { code: "NEXA" },
+    update: { status: "ACTIVE" },
+    create: {
+      code: "NEXA",
+      name: "El Despertar de Nexa",
+      type: "STANDARD",
+      description: "Colección inaugural del universo VYRA.",
+      generationId: generation.id,
+      status: "ACTIVE",
+    },
+  });
+
+  // ── Creatures ────────────────────────────────────────────
+  const creatureDefs = [
+    { name: "Nexa", core: "AETHER", species: "Wisp", biome: "Bosque Etéreo" },
+    { name: "Aetherion", core: "AETHER", species: "Guardian", biome: "Llanura Celeste" },
+    { name: "Volthra", core: "PYROS", species: "Ember", biome: "Cráter Ígneo" },
+    { name: "Pyraxis", core: "PYROS", species: "Colossus", biome: "Cráter Ígneo" },
+    { name: "Terrath", core: "TERRA", species: "Titan", biome: "Yermo Rocoso" },
+    { name: "Golemnar", core: "TERRA", species: "Sentinel", biome: "Caverna Profunda" },
+    { name: "Aquaril", core: "AQUA", species: "Tide", biome: "Abismo Marino" },
+    { name: "Marithal", core: "AQUA", species: "Leviathan", biome: "Abismo Marino" },
+    { name: "Umbris", core: "UMBRA", species: "Shade", biome: "Dominio Umbrío" },
+    { name: "Nocthrys", core: "UMBRA", species: "Wraith", biome: "Dominio Umbrío" },
+    { name: "Lumiel", core: "LUMEN", species: "Seraph", biome: "Cenit Radiante" },
+    { name: "Solvethra", core: "LUMEN", species: "Avatar", biome: "Cenit Radiante" },
+  ];
+
+  const coreByCode = new Map<string, string>();
+  for (const c of cores) {
+    const row = await prisma.core.findUniqueOrThrow({ where: { code: c.code } });
+    coreByCode.set(c.code, row.id);
+  }
+
+  const creatureIds: string[] = [];
+  for (const def of creatureDefs) {
+    const creature = await prisma.creature.upsert({
+      where: { name: def.name },
+      update: { coreId: coreByCode.get(def.core) },
+      create: {
+        name: def.name,
+        species: def.species,
+        coreId: coreByCode.get(def.core),
+        biome: def.biome,
+        description: `${def.name}, una criatura de núcleo ${def.core} que habita en ${def.biome}.`,
+      },
+    });
+    creatureIds.push(creature.id);
+  }
+
+  // ── Cards ────────────────────────────────────────────────
+  const rarityByCode = new Map<string, string>();
+  for (const r of rarities) {
+    const row = await prisma.rarity.findUniqueOrThrow({ where: { code: r.code } });
+    rarityByCode.set(r.code, row.id);
+  }
+  const variantByCode = new Map<string, string>();
+  for (const v of variants) {
+    const row = await prisma.variant.findUniqueOrThrow({ where: { code: v.code } });
+    variantByCode.set(v.code, row.id);
+  }
+
+  const cardRarities = [
+    "C", "C", "C", "C",
+    "PC", "PC",
+    "R", "R",
+    "MR", "MR",
+    "ER",
+    "U",
+  ];
+
+  const cardIds: string[] = [];
+  for (let i = 0; i < creatureIds.length; i += 1) {
+    const number = i + 1;
+    const rarityCode = cardRarities[i] ?? "C";
+    const isSecret = rarityCode === "U";
+    const code = `VYR-G01-${String(number).padStart(3, "0")}`;
+    const card = await prisma.card.upsert({
+      where: { code },
+      update: { status: "ACTIVE" },
+      create: {
+        code,
+        creatureId: creatureIds[i] as string,
+        generationId: generation.id,
+        collectionId: collection.id,
+        number,
+        rarityId: rarityByCode.get(rarityCode) as string,
+        isSecret,
+        priceAmount: 1.5,
+        status: "ACTIVE",
+      },
+    });
+    cardIds.push(card.id);
+
+    // Base variant (NORMAL) for every card
+    await prisma.cardVariant.upsert({
+      where: {
+        cardId_variantId: {
+          cardId: card.id,
+          variantId: variantByCode.get("NORMAL") as string,
+        },
+      },
+      update: {},
+      create: {
+        cardId: card.id,
+        variantId: variantByCode.get("NORMAL") as string,
+        available: true,
+      },
+    });
+
+    // Holo variant for Rare and above
+    if (["R", "MR", "ER", "U"].includes(rarityCode)) {
+      await prisma.cardVariant.upsert({
+        where: {
+          cardId_variantId: {
+            cardId: card.id,
+            variantId: variantByCode.get("HOLO") as string,
+          },
+        },
+        update: {},
+        create: {
+          cardId: card.id,
+          variantId: variantByCode.get("HOLO") as string,
+          available: true,
+        },
+      });
+    }
+
+    // Full Art variant for Epic/Ultra
+    if (["ER", "U"].includes(rarityCode)) {
+      await prisma.cardVariant.upsert({
+        where: {
+          cardId_variantId: {
+            cardId: card.id,
+            variantId: variantByCode.get("FULL_ART") as string,
+          },
+        },
+        update: {},
+        create: {
+          cardId: card.id,
+          variantId: variantByCode.get("FULL_ART") as string,
+          available: true,
+        },
+      });
+    }
+  }
+
+  // ── Pack ─────────────────────────────────────────────────
+  const pack = await prisma.pack.upsert({
+    where: { code: "PACK-NEXA" },
+    update: { status: "ACTIVE" },
+    create: {
+      code: "PACK-NEXA",
+      name: "Sobre Nexa",
+      description: "Un sobre de la colección El Despertar de Nexa.",
+      priceAmount: 5.0,
+      priceCurrency: "PEN",
+      cardCount: 5,
+      collectionId: collection.id,
+      generationId: generation.id,
+      status: "ACTIVE",
+    },
+  });
+
+  const slotDefs = [
+    { index: 0, min: "C", max: "PC" },
+    { index: 1, min: "C", max: "R" },
+    { index: 2, min: "R", max: "MR" },
+    { index: 3, min: "R", max: "ER" },
+    { index: 4, min: "MR", max: "U" },
+  ];
+  for (const s of slotDefs) {
+    await prisma.packSlot.upsert({
+      where: { packId_index: { packId: pack.id, index: s.index } },
+      update: {},
+      create: {
+        packId: pack.id,
+        index: s.index,
+        minRarityId: rarityByCode.get(s.min),
+        maxRarityId: rarityByCode.get(s.max),
+        variantIds: ["NORMAL", "HOLO", "FULL_ART"],
+      },
+    });
+  }
+
+  // ── Mission ──────────────────────────────────────────────
+  await prisma.mission.upsert({
+    where: { code: "MISSION_OPEN_1" },
+    update: { status: "ACTIVE" },
+    create: {
+      code: "MISSION_OPEN_1",
+      name: "Abre tu primer sobre",
+      description: "Abre 1 sobre para completar la misión.",
+      type: "OPEN_PACKS",
+      objective: { target: 1 },
+      rewardPoints: 100,
+      status: "ACTIVE",
+    },
+  });
+
+  // ── Event (Lore quiz) ────────────────────────────────────
+  const event = await prisma.event.upsert({
+    where: { code: "EVENT_NEXA" },
+    update: { status: "ACTIVE" },
+    create: {
+      code: "EVENT_NEXA",
+      name: "El Despertar de Nexa",
+      description: "Responde preguntas sobre el lore de Nexa.",
+      type: "LORE_QUIZ",
+      status: "ACTIVE",
+    },
+  });
+
+  const question = await prisma.question.upsert({
+    where: { code: "Q_NEXA_1" },
+    update: {},
+    create: {
+      code: "Q_NEXA_1",
+      eventId: event.id,
+      prompt: "¿Qué ocurrió durante el incidente Nexa?",
+      difficulty: "MEDIUM",
+      rewardPoints: 50,
+    },
+  });
+
+  const answers = [
+    { text: "El núcleo Aether se fragmentó", correct: true, order: 0 },
+    { text: "Nexa desapareció sin dejar rastro", correct: false, order: 1 },
+    { text: "Los biomas se fusionaron", correct: false, order: 2 },
+    { text: "Nada ocurrió", correct: false, order: 3 },
+  ];
+  for (const a of answers) {
+    await prisma.answer.upsert({
+      where: { id: `${question.id}-${a.order}` },
+      update: { text: a.text, isCorrect: a.correct },
+      create: {
+        id: `${question.id}-${a.order}`,
+        questionId: question.id,
+        text: a.text,
+        isCorrect: a.correct,
+        order: a.order,
+      },
+    });
+  }
+
+  // ── Cosmetics ────────────────────────────────────────────
+  const cosmetics = [
+    { code: "AVATAR_NEXA", name: "Avatar de Nexa", type: "AVATAR", pricePoints: 200 },
+    { code: "FRAME_GOLD", name: "Marco Dorado", type: "FRAME", pricePoints: 500 },
+    { code: "BG_ETHEREAL", name: "Fondo Etéreo", type: "BACKGROUND", pricePoints: 350 },
+    { code: "TITLE_PIONEER", name: "Título: Pionero", type: "TITLE", pricePoints: 150 },
+  ] as const;
+  for (const c of cosmetics) {
+    await prisma.cosmetic.upsert({
+      where: { code: c.code },
+      update: c,
+      create: c,
+    });
+  }
+
+  // ── Achievement ──────────────────────────────────────────
+  await prisma.achievement.upsert({
+    where: { code: "ACH_FIRST_CARD" },
+    update: {},
+    create: {
+      code: "ACH_FIRST_CARD",
+      name: "Primera carta",
+      description: "Descubre tu primera carta.",
+      rewardPoints: 25,
+    },
+  });
+
+  // eslint-disable-next-line no-console
+  console.log("Seed completado.");
+}
+
+main()
+  .catch((e) => {
+    // eslint-disable-next-line no-console
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());
