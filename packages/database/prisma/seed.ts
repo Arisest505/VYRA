@@ -411,6 +411,40 @@ async function main(): Promise<void> {
     }
   }
 
+  // ── Demo user inventory (sobres + cosméticos) ──────────
+  if (demoUser) {
+    const pack = await prisma.pack.findUnique({ where: { code: "PACK-NEXA" } });
+    if (pack) {
+      const existingPack = await prisma.inventoryItem.findFirst({
+        where: { userId: demoUser.id, type: "PACK", refId: pack.id },
+      });
+      if (!existingPack) {
+        await prisma.inventoryItem.create({
+          data: {
+            userId: demoUser.id,
+            type: "PACK",
+            refId: pack.id,
+            quantity: 3,
+            source: "PROMOTION",
+          },
+        });
+      }
+    }
+
+    const avatar = await prisma.cosmetic.findUnique({
+      where: { code: "AVATAR_NEXA" },
+    });
+    if (avatar) {
+      await prisma.userCosmetic.upsert({
+        where: {
+          userId_cosmeticId: { userId: demoUser.id, cosmeticId: avatar.id },
+        },
+        update: {},
+        create: { userId: demoUser.id, cosmeticId: avatar.id },
+      });
+    }
+  }
+
   // eslint-disable-next-line no-console
   console.log("Seed completado.");
 }
