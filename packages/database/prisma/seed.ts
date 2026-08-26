@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Role } from "@prisma/client";
+import { hash } from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -326,6 +327,34 @@ async function main(): Promise<void> {
       rewardPoints: 25,
     },
   });
+
+  // ── Demo users (solo desarrollo) ────────────────────────
+  const demoUsers: { email: string; username: string; password: string; role: Role; name: string }[] = [
+    { email: "admin@vyra.app", username: "admin", password: "Admin123!", role: "ADMIN", name: "Admin VYRA" },
+    { email: "demo@vyra.app", username: "demo", password: "Demo123!", role: "USER", name: "Demo Collector" },
+  ];
+  for (const u of demoUsers) {
+    const passwordHash = await hash(u.password, 12);
+    const existing = await prisma.user.findUnique({ where: { email: u.email } });
+    if (existing) {
+      await prisma.user.update({
+        where: { email: u.email },
+        data: { passwordHash, role: u.role, status: "ACTIVE" },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          email: u.email,
+          username: u.username,
+          passwordHash,
+          name: u.name,
+          role: u.role,
+          emailVerified: new Date(),
+          profile: { create: {} },
+        },
+      });
+    }
+  }
 
   // eslint-disable-next-line no-console
   console.log("Seed completado.");
