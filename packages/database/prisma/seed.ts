@@ -356,6 +356,61 @@ async function main(): Promise<void> {
     }
   }
 
+  // ── Demo user collection (solo desarrollo) ─────────────
+  const demoUser = await prisma.user.findUnique({ where: { email: "demo@vyra.app" } });
+  const normalVariant = await prisma.variant.findUnique({ where: { code: "NORMAL" } });
+  const holoVariant = await prisma.variant.findUnique({ where: { code: "HOLO" } });
+
+  if (demoUser && normalVariant) {
+    const firstCards = await prisma.card.findMany({
+      orderBy: { number: "asc" },
+      take: 8,
+    });
+    for (let i = 0; i < firstCards.length; i += 1) {
+      const card = firstCards[i];
+      if (!card) continue;
+      const quantity = i === 0 ? 2 : 1;
+      await prisma.cardOwnership.upsert({
+        where: {
+          userId_cardId_variantId: {
+            userId: demoUser.id,
+            cardId: card.id,
+            variantId: normalVariant.id,
+          },
+        },
+        update: { quantity },
+        create: {
+          userId: demoUser.id,
+          cardId: card.id,
+          variantId: normalVariant.id,
+          quantity,
+        },
+      });
+    }
+
+    if (holoVariant) {
+      const rareCard = await prisma.card.findUnique({ where: { code: "VYR-G01-007" } });
+      if (rareCard) {
+        await prisma.cardOwnership.upsert({
+          where: {
+            userId_cardId_variantId: {
+              userId: demoUser.id,
+              cardId: rareCard.id,
+              variantId: holoVariant.id,
+            },
+          },
+          update: {},
+          create: {
+            userId: demoUser.id,
+            cardId: rareCard.id,
+            variantId: holoVariant.id,
+            quantity: 1,
+          },
+        });
+      }
+    }
+  }
+
   // eslint-disable-next-line no-console
   console.log("Seed completado.");
 }

@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller";
 import { AuditModule } from "./audit/audit.module";
 import { CatalogModule } from "./catalog/catalog.module";
+import { CollectionModule } from "./collection/collection.module";
 import { AuthGuard } from "./common/guards/auth.guard";
 import { RolesGuard } from "./common/guards/roles.guard";
 import { IdempotencyModule } from "./idempotency/idempotency.module";
@@ -23,6 +24,7 @@ import { UsersModule } from "./users/users.module";
     UsersModule,
     IdempotencyModule,
     CatalogModule,
+    CollectionModule,
   ],
   controllers: [AppController],
   providers: [

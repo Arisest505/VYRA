@@ -42,9 +42,9 @@ export function Navbar({
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <span className="text-sm text-muted">
-                {user.username ?? "Coleccionista"}
-              </span>
+              <Link href="/collection" className="text-sm text-muted transition hover:text-white">
+                Mi colección
+              </Link>
               <SignOutButton />
             </>
           ) : (
