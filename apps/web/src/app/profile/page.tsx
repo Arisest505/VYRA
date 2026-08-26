@@ -13,9 +13,7 @@ export default async function ProfilePage(): Promise<React.ReactElement> {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader
-        username={session.user.username ?? session.user.email ?? null}
-      />
+      <AppHeader />
       <main className="mx-auto max-w-4xl px-6 pb-24 pt-12">
         <ProfileView />
       </main>

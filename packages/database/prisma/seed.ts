@@ -430,17 +430,44 @@ async function main(): Promise<void> {
     });
   }
 
-  // ── Achievement ──────────────────────────────────────────
-  await prisma.achievement.upsert({
-    where: { code: "ACH_FIRST_CARD" },
-    update: {},
-    create: {
+  // ── Achievements ─────────────────────────────────────────
+  const achievements = [
+    {
       code: "ACH_FIRST_CARD",
       name: "Primera carta",
       description: "Descubre tu primera carta.",
+      condition: { metric: "TOTAL_CARDS", target: 1 },
       rewardPoints: 25,
     },
-  });
+    {
+      code: "ACH_FIRST_PACK",
+      name: "Primer sobre",
+      description: "Abre tu primer sobre.",
+      condition: { metric: "PACKS_OPENED", target: 1 },
+      rewardPoints: 50,
+    },
+    {
+      code: "ACH_FIRST_ULTRA",
+      name: "Primera Ultra",
+      description: "Consigue tu primera carta Ultra.",
+      condition: { metric: "OWN_ULTRA", target: 1 },
+      rewardPoints: 500,
+    },
+    {
+      code: "ACH_100_CARDS",
+      name: "Centenario",
+      description: "Acumula 100 cartas en total.",
+      condition: { metric: "TOTAL_CARDS", target: 100 },
+      rewardPoints: 1000,
+    },
+  ];
+  for (const a of achievements) {
+    await prisma.achievement.upsert({
+      where: { code: a.code },
+      update: { condition: a.condition },
+      create: a,
+    });
+  }
 
   // ── Demo users (solo desarrollo) ────────────────────────
   const demoUsers: { email: string; username: string; password: string; role: Role; name: string }[] = [

@@ -7,6 +7,7 @@ import {
 import { prisma } from "@vyra/database";
 import type { Prisma } from "@vyra/database";
 import { IdempotencyService } from "../idempotency/idempotency.service";
+import { AchievementsService } from "../achievements/achievements.service";
 import { MissionsService } from "../missions/missions.service";
 import { RewardService } from "../rewards/rewards.service";
 import { DropEngineService } from "./drop-engine.service";
@@ -18,6 +19,7 @@ export class PacksService {
     private readonly idempotency: IdempotencyService,
     private readonly missions: MissionsService,
     private readonly rewards: RewardService,
+    private readonly achievements: AchievementsService,
   ) {}
 
   listPacks() {
@@ -132,6 +134,7 @@ export class PacksService {
         .track(userId, "DISCOVER_CARDS", newCardIds.size)
         .catch(() => undefined);
     }
+    await this.achievements.check(userId).catch(() => undefined);
 
     return { ...outcome.result, replayed: false };
   }
