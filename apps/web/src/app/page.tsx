@@ -1,41 +1,67 @@
-import Link from "next/link";
 import { auth } from "@/auth";
-import SignOutButton from "@/components/auth/sign-out-button";
+import { prisma } from "@vyra/database";
+import { Navbar } from "@/components/landing/navbar";
+import { Hero } from "@/components/landing/hero";
+import { Rarities } from "@/components/landing/rarities";
+import { CardShowcase } from "@/components/landing/card-showcase";
+import { PackPreview } from "@/components/landing/pack-preview";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { Collections } from "@/components/landing/collections";
+import { Lore } from "@/components/landing/lore";
+import { Features } from "@/components/landing/features";
+import { Footer } from "@/components/landing/footer";
+import type { LandingCard, LandingRarity, LandingCollection } from "@/components/landing/types";
 
 export default async function Home(): Promise<React.ReactElement> {
-  const session = await auth();
+  const [session, rarities, cardRows, collectionRows] = await Promise.all([
+    auth(),
+    prisma.rarity.findMany({ orderBy: { order: "asc" } }),
+    prisma.card.findMany({
+      where: { status: "ACTIVE" },
+      orderBy: { number: "asc" },
+      take: 12,
+      include: { creature: true, rarity: true },
+    }),
+    prisma.collection.findMany({
+      where: { status: "ACTIVE" },
+      include: { _count: { select: { cards: true } } },
+    }),
+  ]);
+
+  const cards: LandingCard[] = cardRows.map((c) => ({
+    name: c.creature.name,
+    code: c.code,
+    rarityCode: c.rarity.code,
+    rarityColor: c.rarity.color,
+  }));
+
+  const rarityList: LandingRarity[] = rarities.map((r) => ({
+    code: r.code,
+    name: r.name,
+    color: r.color,
+  }));
+
+  const collections: LandingCollection[] = collectionRows.map((c) => ({
+    code: c.code,
+    name: c.name,
+    description: c.description,
+    cardCount: c._count.cards,
+  }));
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-neutral-950 text-neutral-50">
-      <h1 className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-5xl font-black tracking-tight text-transparent">
-        VYRA
-      </h1>
-      <p className="text-neutral-400">Colecciona. Descubre. Evoluciona.</p>
-
-      {session?.user ? (
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-sm text-neutral-200">
-            Hola, {session.user.username ?? session.user.email} · rol{" "}
-            {session.user.role}
-          </p>
-          <SignOutButton />
-        </div>
-      ) : (
-        <div className="flex gap-3">
-          <Link
-            href="/login"
-            className="rounded-lg border border-white/10 px-4 py-2 text-sm text-neutral-200 transition hover:bg-white/10"
-          >
-            Iniciar sesión
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-400"
-          >
-            Registrarse
-          </Link>
-        </div>
-      )}
-    </main>
+    <>
+      <Navbar user={session?.user ? { username: session.user.username } : null} />
+      <main>
+        <Hero cards={cards} />
+        <Rarities rarities={rarityList} />
+        <CardShowcase cards={cards} />
+        <PackPreview cards={cards} />
+        <HowItWorks />
+        <Collections collections={collections} />
+        <Lore />
+        <Features />
+      </main>
+      <Footer />
+    </>
   );
 }

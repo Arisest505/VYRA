@@ -5,12 +5,12 @@ const prisma = new PrismaClient();
 async function main(): Promise<void> {
   // ── Rarities ──────────────────────────────────────────────
   const rarities = [
-    { code: "C", name: "Common", order: 1, probability: 60 },
-    { code: "PC", name: "Premium Common", order: 2, probability: 25 },
-    { code: "R", name: "Rare", order: 3, probability: 10 },
-    { code: "MR", name: "Mythic Rare", order: 4, probability: 3.5 },
-    { code: "ER", name: "Epic Rare", order: 5, probability: 1.2 },
-    { code: "U", name: "Ultra", order: 6, probability: 0.3 },
+    { code: "C", name: "Common", order: 1, probability: 60, color: "#94a3b8", animation: "none" },
+    { code: "PC", name: "Premium Common", order: 2, probability: 25, color: "#34d399", animation: "shimmer" },
+    { code: "R", name: "Rare", order: 3, probability: 10, color: "#3b82f6", animation: "shimmer" },
+    { code: "MR", name: "Mythic Rare", order: 4, probability: 3.5, color: "#a855f7", animation: "glow" },
+    { code: "ER", name: "Epic Rare", order: 5, probability: 1.2, color: "#f97316", animation: "glow" },
+    { code: "U", name: "Ultra", order: 6, probability: 0.3, color: "#fbbf24", animation: "prismatic" },
   ];
   for (const r of rarities) {
     await prisma.rarity.upsert({ where: { code: r.code }, update: r, create: r });
