@@ -8,6 +8,7 @@ import { prisma } from "@vyra/database";
 import type { Prisma } from "@vyra/database";
 import { IdempotencyService } from "../idempotency/idempotency.service";
 import { MissionsService } from "../missions/missions.service";
+import { RewardService } from "../rewards/rewards.service";
 import { DropEngineService } from "./drop-engine.service";
 
 @Injectable()
@@ -16,6 +17,7 @@ export class PacksService {
     private readonly dropEngine: DropEngineService,
     private readonly idempotency: IdempotencyService,
     private readonly missions: MissionsService,
+    private readonly rewards: RewardService,
   ) {}
 
   listPacks() {
@@ -154,14 +156,11 @@ export class PacksService {
       throw new NotFoundException("No hay sobres disponibles");
     }
 
-    await prisma.inventoryItem.create({
-      data: {
-        userId,
-        type: "PACK",
-        refId: pack.id,
-        quantity: 1,
-        source: "SYSTEM",
-      },
+    await this.rewards.grant(userId, {
+      type: "PACK",
+      refId: pack.id,
+      amount: 1,
+      source: "SYSTEM",
     });
 
     return { ok: true, pack: { id: pack.id, code: pack.code, name: pack.name } };

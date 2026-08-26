@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import { prisma } from "@vyra/database";
 import type { MissionType } from "@vyra/database";
-import { EconomyService } from "../economy/economy.service";
+import { RewardService } from "../rewards/rewards.service";
 
 function targetOf(objective: unknown): number {
   const value = (objective as { target?: number } | null)?.target;
@@ -15,7 +15,7 @@ function targetOf(objective: unknown): number {
 
 @Injectable()
 export class MissionsService {
-  constructor(private readonly economy: EconomyService) {}
+  constructor(private readonly rewards: RewardService) {}
 
   async list(userId: string) {
     const missions = await prisma.mission.findMany({
@@ -93,7 +93,11 @@ export class MissionsService {
       }
 
       if (rewardPoints > 0) {
-        await this.economy.credit(userId, rewardPoints, "MISSION", missionId, tx);
+        await this.rewards.grant(
+          userId,
+          { type: "POINTS", amount: rewardPoints, source: "MISSION", sourceRef: missionId },
+          tx,
+        );
       }
       return { points: rewardPoints };
     });

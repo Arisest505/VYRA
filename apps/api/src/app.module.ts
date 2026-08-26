@@ -6,12 +6,15 @@ import { AppController } from "./app.controller";
 import { AuditModule } from "./audit/audit.module";
 import { CatalogModule } from "./catalog/catalog.module";
 import { CollectionModule } from "./collection/collection.module";
+import { CosmeticsModule } from "./cosmetics/cosmetics.module";
 import { EconomyModule } from "./economy/economy.module";
 import { EventsModule } from "./events/events.module";
 import { InventoryModule } from "./inventory/inventory.module";
 import { LoreModule } from "./lore/lore.module";
 import { MissionsModule } from "./missions/missions.module";
 import { PacksModule } from "./packs/packs.module";
+import { ProfileModule } from "./profile/profile.module";
+import { RewardsModule } from "./rewards/rewards.module";
 import { AuthGuard } from "./common/guards/auth.guard";
 import { RolesGuard } from "./common/guards/roles.guard";
 import { IdempotencyModule } from "./idempotency/idempotency.module";
@@ -34,9 +37,12 @@ import { UsersModule } from "./users/users.module";
     InventoryModule,
     PacksModule,
     EconomyModule,
+    RewardsModule,
     MissionsModule,
     EventsModule,
     LoreModule,
+    CosmeticsModule,
+    ProfileModule,
   ],
   controllers: [AppController],
   providers: [

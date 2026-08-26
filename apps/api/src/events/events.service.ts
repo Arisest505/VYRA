@@ -5,11 +5,11 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { prisma } from "@vyra/database";
-import { EconomyService } from "../economy/economy.service";
+import { RewardService } from "../rewards/rewards.service";
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly economy: EconomyService) {}
+  constructor(private readonly rewards: RewardService) {}
 
   async list(userId: string) {
     const events = await prisma.event.findMany({
@@ -118,7 +118,11 @@ export class EventsService {
         create: { eventId, userId, score: rewardPoints },
       });
       if (correct && rewardPoints > 0) {
-        await this.economy.credit(userId, rewardPoints, "EVENT", questionId, tx);
+        await this.rewards.grant(
+          userId,
+          { type: "POINTS", amount: rewardPoints, source: "EVENT", sourceRef: questionId },
+          tx,
+        );
       }
     });
 

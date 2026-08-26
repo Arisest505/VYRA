@@ -6,8 +6,9 @@ const NAV = [
   { href: "/packs", label: "Sobres" },
   { href: "/missions", label: "Misiones" },
   { href: "/events", label: "Eventos" },
-  { href: "/collection", label: "Mi colección" },
+  { href: "/collection", label: "Colección" },
   { href: "/inventory", label: "Inventario" },
+  { href: "/profile", label: "Perfil" },
 ];
 
 export function AppHeader({
