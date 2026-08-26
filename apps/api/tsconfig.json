@@ -10,10 +10,7 @@
     "removeComments": true,
     "allowSyntheticDefaultImports": true,
     "incremental": true,
-    "strictPropertyInitialization": false,
-    "paths": {
-      "@vyra/shared": ["../../packages/shared/src/index.ts"]
-    }
+    "strictPropertyInitialization": false
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

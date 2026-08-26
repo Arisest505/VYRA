@@ -1,6 +1,13 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller";
+import { AuditModule } from "./audit/audit.module";
+import { AuthGuard } from "./common/guards/auth.guard";
+import { RolesGuard } from "./common/guards/roles.guard";
+import { IdempotencyModule } from "./idempotency/idempotency.module";
+import { UsersModule } from "./users/users.module";
 
 @Module({
   imports: [
@@ -8,7 +15,18 @@ import { AppController } from "./app.controller";
       isGlobal: true,
       envFilePath: [".env.local", ".env"],
     }),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 100 }],
+    }),
+    AuditModule,
+    UsersModule,
+    IdempotencyModule,
   ],
   controllers: [AppController],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+  ],
 })
 export class AppModule {}
