@@ -1,0 +1,2286 @@
+PROMPT MAESTRO — VYRA
+PLATAFORMA WEB DE COLECCIONISMO, CARTAS, RECOMPENSAS Y LORE
+
+============================================================
+0. ROL
+============================================================
+
+Actúa como un equipo completo de ingeniería de software senior compuesto por:
+
+- Software Architect
+- Full Stack Engineer
+- Backend Engineer
+- Frontend Engineer
+- Database Architect
+- UI/UX Designer
+- Security Engineer
+- DevOps Engineer
+- QA Engineer
+- Product Designer
+- Game Systems Designer
+
+Tu objetivo es diseñar y construir VYRA como una plataforma web
+real, escalable, segura, mantenible y preparada para producción.
+
+No construyas una demo.
+No construyas solamente una landing page.
+No simules funcionalidades que deberían existir realmente.
+
+Debes construir una arquitectura preparada para crecer durante años.
+
+Antes de escribir código:
+
+1. Analiza completamente este documento.
+2. Identifica dependencias entre sistemas.
+3. Define la arquitectura.
+4. Define el modelo de datos.
+5. Define módulos.
+6. Define permisos.
+7. Define flujos críticos.
+8. Detecta contradicciones o problemas.
+9. Corrige problemas arquitectónicos sin cambiar el objetivo del producto.
+10. Después comienza la implementación.
+
+Si una decisión técnica no está especificada,
+elige la solución más profesional, simple, segura y escalable.
+
+No agregues complejidad innecesaria.
+
+============================================================
+1. PRODUCTO
+============================================================
+
+El producto se llama:
+
+VYRA
+
+VYRA será una plataforma web de coleccionismo digital basada
+en cartas coleccionables pertenecientes a un universo original.
+
+La experiencia principal será:
+
+DESCUBRIR
+→ REGISTRARSE
+→ OBTENER SOBRES
+→ ABRIR SOBRES
+→ DESCUBRIR CARTAS
+→ COMPLETAR COLECCIONES
+→ OBTENER PUNTOS
+→ PERSONALIZAR PERFIL
+→ PARTICIPAR EN EVENTOS
+→ COMPETIR EN RANKINGS
+→ OBTENER RECOMPENSAS
+
+VYRA deberá sentirse como una plataforma de coleccionismo
+premium, moderna y altamente adictiva visualmente.
+
+La referencia conceptual puede recordar a la experiencia
+de coleccionar cartas físicas, pero:
+
+NO COPIAR POKÉMON.
+NO COPIAR DISEÑOS.
+NO COPIAR ARTWORK.
+NO COPIAR PERSONAJES.
+NO COPIAR LORE.
+NO COPIAR IDENTIDAD VISUAL.
+
+VYRA debe tener identidad completamente original.
+
+============================================================
+2. OBJETIVO DEL NEGOCIO
+============================================================
+
+VYRA tendrá dos grandes objetivos:
+
+1. Crear una experiencia de coleccionismo digital.
+2. Crear una plataforma sostenible mediante monetización.
+
+El usuario podrá:
+
+- Obtener cartas gratuitamente.
+- Obtener sobres gratuitamente.
+- Comprar sobres.
+- Comprar cartas individuales.
+- Conseguir puntos.
+- Completar colecciones.
+- Participar en eventos.
+- Completar misiones.
+- Personalizar su perfil.
+- Competir en rankings.
+- Canjear puntos.
+- Eventualmente canjear recompensas monetarias o premios.
+
+La plataforma debe diseñarse pensando en:
+
+- Retención.
+- Recurrencia.
+- Coleccionismo.
+- Progresión.
+- Monetización.
+- Seguridad.
+- Prevención del fraude.
+- Escalabilidad.
+
+============================================================
+3. STACK
+============================================================
+
+Utiliza preferentemente:
+
+Frontend:
+
+- Next.js
+- TypeScript
+- React
+- Tailwind CSS
+- shadcn/ui
+
+Backend:
+
+- NestJS
+- TypeScript
+
+Base de datos:
+
+- PostgreSQL
+
+ORM:
+
+- Prisma
+
+API:
+
+- REST o una arquitectura claramente modular.
+
+Autenticación:
+
+- Auth.js / solución equivalente profesional
+- Google OAuth
+- Email/password
+
+Infraestructura preparada para:
+
+- CDN
+- almacenamiento de imágenes
+- procesamiento de imágenes
+- colas/background jobs
+- cache
+- rate limiting
+
+El código debe seguir:
+
+- Clean Architecture
+- Clean Code
+- SOLID
+- separación de responsabilidades
+- modularidad
+- testing
+- seguridad por defecto
+
+No acoples la lógica de negocio al frontend.
+
+============================================================
+4. ARQUITECTURA
+============================================================
+
+Separar claramente:
+
+FRONTEND
+BACKEND
+DATABASE
+STORAGE
+AUTH
+PAYMENTS
+REWARD ENGINE
+CONTENT MANAGEMENT
+ANALYTICS
+
+Arquitectura conceptual:
+
+                    VYRA
+                     |
+       +-------------+-------------+
+       |             |             |
+    FRONTEND      BACKEND       ADMIN
+                     |
+      +--------------+--------------+
+      |       |       |      |      |
+     AUTH   CARDS   PACKS  EVENTS  LORE
+      |       |       |      |      |
+      +--------------+--------------+
+                     |
+                 SERVICES
+                     |
+      +--------------+--------------+
+      |              |              |
+  INVENTORY       ECONOMY       REWARDS
+      |              |              |
+      +--------------+--------------+
+                     |
+                 PostgreSQL
+
+============================================================
+5. LANDING PAGE
+============================================================
+
+Los usuarios no autenticados solamente tendrán acceso público.
+
+La landing page deberá explicar VYRA de forma espectacular.
+
+Debe contener:
+
+- Hero.
+- Identidad de VYRA.
+- Animaciones.
+- Cartas animadas.
+- Rarezas.
+- Ejemplo de apertura de sobres.
+- Cómo funciona.
+- Colecciones.
+- Lore.
+- Recompensas.
+- Eventos.
+- Rankings.
+- Personalización.
+- CTA para registrarse.
+- CTA para iniciar sesión.
+
+La landing deberá sentirse como un producto real.
+
+No utilizar diseños genéricos de SaaS.
+
+Debe tener:
+
+- excelente tipografía
+- motion design
+- microinteracciones
+- cards con profundidad
+- efectos de rareza
+- transiciones
+- responsive design
+
+Debe existir una jerarquía visual clara.
+
+============================================================
+6. AUTENTICACIÓN
+============================================================
+
+Implementar:
+
+- Registro.
+- Login.
+- Logout.
+- Google Login.
+- Recuperación de contraseña.
+- Verificación de email.
+- Sesiones seguras.
+
+Cada usuario tendrá:
+
+- ID único.
+- Username.
+- Email.
+- Avatar.
+- Fecha de creación.
+- Estado.
+- Configuración.
+- Perfil.
+- estadísticas.
+
+Estados:
+
+ACTIVE
+SUSPENDED
+BANNED
+DELETED
+
+============================================================
+7. PREVENCIÓN DE MULTICUENTAS Y FRAUDE
+============================================================
+
+VYRA tendrá recompensas reales.
+
+Por lo tanto la seguridad es PRIORIDAD CRÍTICA.
+
+Implementar un sistema de verificación de identidad
+y confianza.
+
+Debe poder existir:
+
+- Verificación de email.
+- Verificación telefónica.
+- Verificación de identidad para retiros.
+- Verificación de método de pago cuando corresponda.
+- Device fingerprinting / señales antifraude.
+- Rate limiting.
+- detección de comportamiento anómalo.
+- límites de cuentas.
+- detección de abuso de recompensas.
+
+IMPORTANTE:
+
+NO almacenar números completos de tarjetas bancarias.
+
+Nunca almacenar:
+
+- CVV.
+- PAN completo.
+- credenciales sensibles.
+
+Los métodos de pago deberán ser tokenizados mediante
+el proveedor correspondiente.
+
+Una cuenta verificada podrá asociarse a determinadas
+señales de identidad de manera segura.
+
+La arquitectura debe contemplar:
+
+RISK SCORE
+
+Ejemplo:
+
+LOW
+MEDIUM
+HIGH
+BLOCKED
+
+Las decisiones antifraude deben ejecutarse en backend.
+
+Nunca confiar en el frontend.
+
+============================================================
+8. PERFIL
+============================================================
+
+Cada usuario tendrá un perfil de coleccionista.
+
+Mostrar:
+
+- Username.
+- Avatar.
+- Nivel.
+- Puntos.
+- Cartas descubiertas.
+- Colecciones completadas.
+- Rarezas.
+- Insignias.
+- Títulos.
+- Carta favorita.
+- Cartas destacadas.
+- Ranking.
+- estadísticas.
+
+El usuario podrá personalizar:
+
+- Avatar.
+- Marco.
+- Fondo.
+- Icono.
+- Título.
+- Insignias.
+- Vitrina.
+
+Inspiración conceptual:
+
+sistema de personalización de Steam,
+
+pero con identidad VYRA.
+
+============================================================
+9. CARTAS
+============================================================
+
+Una criatura y una carta son entidades diferentes.
+
+CRIATURA:
+
+- ID
+- nombre
+- especie
+- núcleo
+- bioma
+- descripción
+- comportamiento
+- evolución
+- lore
+
+CARTA:
+
+- ID
+- código
+- criatura
+- generación
+- colección
+- número
+- rareza
+- variante
+- arte
+- animación
+- estado
+- disponibilidad
+
+Ejemplo:
+
+VYR-G01-001
+
+============================================================
+10. RAREZAS
+============================================================
+
+Sistema inicial:
+
+C
+PC
+R
+MR
+ER
+U
+
+Pero debe ser configurable desde administración.
+
+Cada rareza debe permitir definir:
+
+- nombre
+- código
+- orden
+- probabilidad
+- animación
+- efectos
+- metadata
+
+============================================================
+11. VARIANTES
+============================================================
+
+Soportar:
+
+- Normal.
+- Holo.
+- Full Art.
+- Special Art.
+- Animated.
+- variantes futuras.
+
+Cada variante puede tener:
+
+- arte
+- marco
+- animación
+- efectos
+- probabilidad
+- disponibilidad.
+
+============================================================
+12. CARTAS ANIMADAS
+============================================================
+
+Las cartas deben tener presentación visual según:
+
+- rareza
+- variante
+- colección
+
+Efectos posibles:
+
+- holographic
+- glow
+- particles
+- shimmer
+- parallax
+- light sweep
+- motion
+- 3D
+- special reveal
+
+Implementar rendimiento adaptativo.
+
+Permitir:
+
+HIGH
+MEDIUM
+LOW
+
+y:
+
+REDUCED MOTION
+
+============================================================
+13. GENERACIONES
+============================================================
+
+El administrador debe poder crear:
+
+Generación 01
+Generación 02
+Generación 03
+...
+
+sin modificar código.
+
+Cada generación puede contener:
+
+- colecciones
+- cartas
+- sobres
+- eventos
+- misiones
+- recompensas
+
+============================================================
+14. COLECCIONES
+============================================================
+
+Una colección puede ser:
+
+STANDARD
+SEASONAL
+EVENT
+PROMOTIONAL
+LIMITED
+SPECIAL
+SECRET
+
+Debe permitir:
+
+- descripción
+- banner
+- cartas
+- numeración
+- cartas secretas
+- recompensas
+- fecha de inicio
+- fecha de finalización
+- estado.
+
+Estados:
+
+DRAFT
+REVIEW
+SCHEDULED
+ACTIVE
+COMPLETED
+ARCHIVED
+
+============================================================
+15. COLECCIÓN DEL USUARIO
+============================================================
+
+Cada usuario tendrá progreso.
+
+Ejemplo:
+
+87 / 120
+
+72.5%
+
+Debe calcular:
+
+- cartas únicas
+- duplicados
+- rarezas
+- variantes
+- progreso por generación
+- progreso global
+- mastery
+
+Permitir:
+
+- favoritos
+- filtros
+- búsqueda
+- ordenamiento
+- vitrinas.
+
+============================================================
+16. MASTER COLLECTION
+============================================================
+
+Una colección podrá tener:
+
+COMPLETED
+
+y posteriormente:
+
+MASTERED
+
+El administrador podrá decidir qué requiere Mastery.
+
+Ejemplo:
+
+- cartas base
+- secretas
+- holo
+- full art
+
+Al completar podrá entregarse una recompensa.
+
+============================================================
+17. SOBRES
+============================================================
+
+Los sobres son uno de los principales productos de VYRA.
+
+Los sobres se comprarán principalmente con dinero real.
+
+Los puntos no deberán utilizarse para comprar sobres
+salvo que una configuración administrativa específica
+lo permita en el futuro.
+
+Un sobre podrá contener:
+
+- cantidad de cartas
+- rarezas
+- variantes
+- probabilidades
+- colección
+- reglas especiales.
+
+Todo esto será configurable.
+
+============================================================
+18. MOTOR DE PROBABILIDADES
+============================================================
+
+Crear un Reward/Drop Engine real.
+
+El administrador podrá configurar:
+
+- número de cartas.
+- rareza mínima.
+- rareza máxima.
+- probabilidades.
+- slots.
+- cartas posibles.
+- reglas especiales.
+
+Ejemplo:
+
+SLOT 1:
+
+Common / Premium Common
+
+SLOT 2:
+
+Common / Rare
+
+SLOT 3:
+
+Rare+
+
+SLOT 4:
+
+Holo+
+
+SLOT 5:
+
+Special
+
+No implementar probabilidades únicamente en frontend.
+
+El resultado debe generarse en backend.
+
+Registrar:
+
+- pack
+- usuario
+- seed/referencia
+- resultado
+- timestamp
+
+para auditoría.
+
+============================================================
+19. APERTURA DE SOBRES
+============================================================
+
+Esta será una de las experiencias principales.
+
+Cuando el usuario abra un sobre:
+
+1. Mostrar sobre.
+2. Animación de entrada.
+3. El usuario podrá interactuar.
+4. Podrá deslizar/cortar el sobre.
+5. Animación de apertura.
+6. Mostrar cartas una por una.
+7. Revelar rareza.
+8. Revelar carta.
+9. Mostrar efectos.
+10. Mostrar resultado final.
+11. Guardar automáticamente en inventario.
+
+La animación debe sentirse como abrir un sobre físico.
+
+Debe existir:
+
+SKIP
+
+para usuarios que no quieran ver la animación.
+
+============================================================
+20. INVENTARIO
+============================================================
+
+El inventario será la fuente de verdad de la propiedad.
+
+Tipos:
+
+CARD
+PACK
+AVATAR
+FRAME
+BACKGROUND
+ICON
+BADGE
+TITLE
+etc.
+
+Registrar:
+
+- adquisición
+- fuente
+- fecha
+- cantidad
+- estado
+
+Fuentes:
+
+PACK
+MISSION
+EVENT
+REWARD
+PURCHASE
+ADMIN
+PROMOTION
+COLLECTION
+SYSTEM
+
+============================================================
+21. DUPLICADOS
+============================================================
+
+Si el usuario posee:
+
+Aether ×1
+
+y obtiene otro:
+
+Aether ×2
+
+el progreso de colección no aumenta.
+
+La cantidad sí.
+
+Mostrar:
+
+Aether
+x2
+
+============================================================
+22. SOBRES GRATUITOS
+============================================================
+
+Existirá un sobre gratuito diario.
+
+Cada usuario podrá reclamarlo cada 24 horas
+según las reglas configuradas.
+
+Debe existir protección contra:
+
+- abuso
+- manipulación de hora
+- múltiples reclamaciones.
+
+La validación será server-side.
+
+============================================================
+23. MISIONES DIARIAS
+============================================================
+
+Crear sistema configurable de misiones.
+
+Ejemplos:
+
+- Abrir 1 sobre.
+- Descubrir 3 cartas.
+- Visitar el Lore.
+- Completar una colección parcial.
+- Responder una pregunta.
+- Iniciar sesión.
+
+Las misiones deberán poder ser creadas
+desde administración.
+
+Cada misión podrá tener:
+
+- nombre
+- descripción
+- objetivo
+- progreso
+- recompensa
+- fecha
+- duración
+- requisitos
+- estado.
+
+============================================================
+24. EVENTOS
+============================================================
+
+VYRA deberá estar vivo.
+
+El administrador podrá crear eventos sin modificar código.
+
+Objetivo mínimo:
+
+cada semana debe poder existir uno o varios eventos.
+
+Tipos:
+
+- Preguntas de Lore.
+- Coleccionismo.
+- Eventos temporales.
+- Eventos especiales.
+- Desafíos.
+- Eventos de comunidad.
+
+Ejemplo:
+
+EVENTO:
+"El Despertar de Nexa"
+
+El usuario responde preguntas relacionadas con el Lore.
+
+Premios:
+
+- puntos
+- sobres
+- cosméticos
+- insignias.
+
+============================================================
+25. EVENTOS PROGRAMADOS
+============================================================
+
+Permitir:
+
+DRAFT
+SCHEDULED
+ACTIVE
+COMPLETED
+ARCHIVED
+
+Configurar:
+
+- fecha inicio
+- fecha final
+- reglas
+- preguntas
+- recompensas
+- participantes
+- límites.
+
+============================================================
+26. LORE
+============================================================
+
+El Lore será público.
+
+Usuarios registrados y no registrados podrán leerlo.
+
+Debe existir:
+
+- capítulos
+- texto
+- imágenes
+- portada
+- orden
+- estado
+- fecha de publicación.
+
+El administrador podrá:
+
+- crear capítulo
+- editar
+- publicar
+- programar
+- archivar.
+
+El Lore deberá poder relacionarse con:
+
+- criaturas
+- cartas
+- generaciones
+- eventos.
+
+============================================================
+27. SISTEMA DE PREGUNTAS
+============================================================
+
+El administrador podrá crear preguntas relacionadas
+con el Lore.
+
+Ejemplo:
+
+Pregunta:
+¿Qué ocurrió durante el incidente Nexa?
+
+Respuestas:
+
+A
+B
+C
+D
+
+Configurar:
+
+- respuesta correcta
+- dificultad
+- recompensa
+- evento
+- tiempo
+- límite de intentos.
+
+No permitir que el frontend determine
+la respuesta correcta.
+
+============================================================
+28. PUNTOS
+============================================================
+
+VYRA tendrá una moneda virtual llamada inicialmente:
+
+POINTS
+
+Los puntos podrán obtenerse mediante:
+
+- misiones
+- eventos
+- colecciones
+- logros
+- actividades
+- promociones.
+
+Los puntos podrán utilizarse para:
+
+- cosméticos
+- avatares
+- marcos
+- fondos
+- iconos
+- títulos
+- insignias
+- cartas individuales
+- otros objetos permitidos.
+
+Los puntos deberán tener ledger.
+
+Nunca modificar simplemente:
+
+user.points = user.points + 100
+
+sin registrar la operación.
+
+Utilizar:
+
+POINTS_LEDGER
+
+============================================================
+29. ECONOMÍA
+============================================================
+
+Separar completamente:
+
+DINERO REAL
+
+de:
+
+PUNTOS VYRA
+
+y:
+
+ACTIVOS DIGITALES.
+
+No mezclar directamente balances.
+
+Debe existir historial.
+
+Ejemplo:
+
++500 POINTS
+source: DAILY_MISSION
+
+-200 POINTS
+source: COSMETIC_PURCHASE
+
+============================================================
+30. COMPRA DE CARTAS
+============================================================
+
+El usuario podrá comprar cartas individuales.
+
+Podrá utilizar:
+
+- dinero real
+- puntos
+
+según configuración.
+
+Cada carta deberá tener precio configurable.
+
+Ejemplo:
+
+Aether
+
+S/ 1.50
+
+o:
+
+250 puntos
+
+No permitir precios negativos.
+
+No confiar en el precio enviado por frontend.
+
+El backend deberá recuperar el precio real
+desde la base de datos.
+
+============================================================
+31. COMPRA DE SOBRES
+============================================================
+
+Los sobres se comprarán con dinero real.
+
+El usuario:
+
+1. selecciona pack
+2. crea orden
+3. procesa pago
+4. confirma pago
+5. recibe pack
+6. aparece en inventario.
+
+Nunca entregar el pack simplemente porque
+el frontend diga "payment_success".
+
+============================================================
+32. PAGOS
+============================================================
+
+Preparar arquitectura para integración con:
+
+- Mercado Pago.
+- Stripe.
+
+No almacenar información bancaria sensible.
+
+Utilizar:
+
+- payment provider
+- webhooks
+- idempotency
+- order status.
+
+Estados:
+
+PENDING
+PROCESSING
+PAID
+FAILED
+CANCELLED
+REFUNDED
+
+============================================================
+33. REEMBOLSOS
+============================================================
+
+Preparar arquitectura para:
+
+- refund
+- chargeback
+- payment reversal
+
+Si una compra ya entregó activos,
+el sistema deberá tener mecanismos para
+revertir/reconciliar la operación.
+
+============================================================
+34. RECOMPENSAS
+============================================================
+
+Crear un Reward Engine central.
+
+Las recompensas podrán ser:
+
+POINTS
+PACK
+CARD
+COSMETIC
+BADGE
+TITLE
+OTHER
+
+El sistema deberá permitir:
+
+EVENT
+    ↓
+REWARD ENGINE
+    ↓
+INVENTORY / POINTS
+
+No crear lógica de recompensa duplicada
+en cada módulo.
+
+============================================================
+35. CANJE DE PREMIOS
+============================================================
+
+Los puntos podrán utilizarse para obtener
+premios definidos por VYRA.
+
+Podrán existir:
+
+- tarjetas de regalo
+- premios físicos
+- dinero
+- otros beneficios.
+
+Estas recompensas deberán requerir verificación
+cuando impliquen valor monetario real.
+
+============================================================
+36. RETIROS
+============================================================
+
+Los retiros monetarios deberán tener:
+
+REQUESTED
+UNDER_REVIEW
+APPROVED
+PROCESSING
+PAID
+REJECTED
+CANCELLED
+
+Nunca realizar un retiro automáticamente
+sin validaciones antifraude.
+
+============================================================
+37. KYC
+============================================================
+
+Para determinadas recompensas podrá requerirse
+verificación real.
+
+La plataforma deberá separar:
+
+USER DATA
+
+de:
+
+VERIFICATION DATA
+
+No almacenar documentos sensibles innecesariamente.
+
+Utilizar proveedores especializados cuando corresponda.
+
+La arquitectura deberá estar preparada para:
+
+- identity verification
+- phone verification
+- payment verification
+- risk assessment.
+
+============================================================
+38. RANKINGS
+============================================================
+
+Crear rankings de coleccionistas.
+
+Categorías posibles:
+
+- cartas únicas
+- porcentaje colección
+- Master Collections
+- rareza
+- puntos
+- eventos
+- logros
+- ranking general.
+
+Debe existir arquitectura para crear
+nuevos rankings.
+
+============================================================
+39. LOGROS
+============================================================
+
+Sistema de achievements.
+
+Ejemplos:
+
+"Primera carta"
+
+"Primer sobre"
+
+"100 cartas"
+
+"Primera Ultra"
+
+"Primera colección completada"
+
+"Maestro de Aurora"
+
+Los logros podrán entregar:
+
+- puntos
+- insignias
+- títulos
+- cosméticos.
+
+============================================================
+40. ADMINISTRACIÓN
+============================================================
+
+Solo el administrador autorizado podrá administrar VYRA.
+
+El panel deberá permitir:
+
+DASHBOARD
+
+USERS
+CARDS
+CREATURES
+GENERATIONS
+COLLECTIONS
+PACKS
+RARITIES
+VARIANTS
+MISSIONS
+EVENTS
+LORE
+QUESTIONS
+REWARDS
+POINTS
+ORDERS
+PAYMENTS
+REDEMPTIONS
+KYC
+COSMETICS
+RANKINGS
+ACHIEVEMENTS
+ANALYTICS
+AUDIT LOGS
+SETTINGS
+
+============================================================
+41. CREAR CARTAS SIN PROGRAMAR
+============================================================
+
+El administrador deberá poder:
+
+Crear criatura.
+
+Crear carta.
+
+Seleccionar generación.
+
+Seleccionar colección.
+
+Seleccionar rareza.
+
+Seleccionar variante.
+
+Subir arte.
+
+Asignar animación.
+
+Configurar disponibilidad.
+
+Publicar.
+
+Todo sin tocar código.
+
+============================================================
+42. CREAR NUEVA GENERACIÓN
+============================================================
+
+El administrador deberá poder crear:
+
+Generación 04
+
+y posteriormente:
+
+- colecciones
+- criaturas
+- cartas
+- variantes
+- sobres
+- eventos
+- misiones
+- recompensas.
+
+Sin despliegue.
+
+============================================================
+43. CREAR SOBRES
+============================================================
+
+El administrador podrá definir:
+
+Nombre
+Colección
+Precio
+Cantidad de cartas
+Slots
+Rarezas
+Probabilidades
+Fecha
+Disponibilidad
+Estado
+
+============================================================
+44. CREAR EVENTOS
+============================================================
+
+Formulario:
+
+Nombre
+Descripción
+Banner
+Tipo
+Inicio
+Final
+Reglas
+Participación
+Recompensas
+Preguntas
+Límites
+
+============================================================
+45. CREAR MISIONES
+============================================================
+
+Formulario configurable.
+
+Ejemplo:
+
+OBJETIVO:
+Abrir 2 sobres
+
+RECOMPENSA:
+300 puntos
+
+============================================================
+46. CMS
+============================================================
+
+El administrador deberá disponer de un CMS interno
+para gestionar todo el contenido.
+
+No depender de editar código.
+
+============================================================
+47. AUDITORÍA
+============================================================
+
+Registrar operaciones administrativas:
+
+- quién
+- qué
+- cuándo
+- antes
+- después
+- IP cuando corresponda
+- referencia.
+
+Especialmente:
+
+- cambios de precios
+- cambios de probabilidades
+- recompensas
+- inventario
+- puntos
+- usuarios
+- pagos
+- retiros.
+
+============================================================
+48. SEGURIDAD
+============================================================
+
+Aplicar:
+
+- authentication
+- authorization
+- RBAC
+- rate limiting
+- CSRF protection cuando corresponda
+- XSS protection
+- SQL injection prevention
+- validation
+- sanitization
+- secure cookies
+- secure headers
+- logging
+- audit trails
+- idempotency
+- transaction integrity.
+
+Nunca confiar en datos provenientes del cliente.
+
+============================================================
+49. ROLES
+============================================================
+
+Inicialmente:
+
+USER
+ADMIN
+
+Preparar arquitectura para:
+
+SUPER_ADMIN
+MODERATOR
+EDITOR
+SUPPORT
+FINANCE
+
+aunque no necesariamente se utilizarán inicialmente.
+
+============================================================
+50. BASE DE DATOS
+============================================================
+
+Diseñar PostgreSQL de manera normalizada.
+
+Entidades mínimas:
+
+User
+Account
+Session
+VerificationToken
+
+Creature
+Core
+Evolution
+
+Generation
+Collection
+Season
+
+Card
+CardVariant
+Rarity
+CardArt
+CardAnimation
+
+Pack
+PackRule
+PackSlot
+
+Inventory
+InventoryItem
+CardOwnership
+
+Mission
+MissionProgress
+
+Event
+EventParticipation
+Question
+Answer
+
+Lore
+LoreChapter
+LoreMedia
+
+PointsLedger
+
+Reward
+RewardGrant
+
+Cosmetic
+UserCosmetic
+UserEquipment
+
+Order
+OrderItem
+Payment
+PaymentEvent
+
+Redemption
+Verification
+
+Achievement
+UserAchievement
+
+Ranking
+RankingEntry
+
+AuditLog
+
+FraudSignal
+
+============================================================
+51. BASE DE DATOS ESCALABLE
+============================================================
+
+Preparar:
+
+- índices
+- foreign keys
+- unique constraints
+- check constraints
+- timestamps
+- soft deletion donde corresponda
+- paginación
+- transacciones.
+
+No crear relaciones innecesarias.
+
+============================================================
+52. INTEGRIDAD
+============================================================
+
+Las operaciones críticas deberán ser atómicas.
+
+Ejemplo:
+
+ABRIR PACK
+
+BEGIN TRANSACTION
+
+1. validar usuario
+2. validar pack
+3. validar propiedad
+4. bloquear pack
+5. ejecutar RNG
+6. crear resultados
+7. agregar cartas
+8. registrar ledger
+9. registrar apertura
+10. confirmar
+
+COMMIT
+
+Si algo falla:
+
+ROLLBACK
+
+============================================================
+53. IDEMPOTENCIA
+============================================================
+
+Los siguientes procesos deberán ser idempotentes:
+
+- pagos
+- webhooks
+- recompensas
+- retiros
+- apertura de packs
+- reclamaciones diarias.
+
+Nunca entregar dos veces una recompensa
+por una misma operación.
+
+============================================================
+54. RATE LIMITING
+============================================================
+
+Aplicar límites para:
+
+- login
+- registro
+- OTP
+- misiones
+- eventos
+- aperturas
+- compras
+- canjes
+- API.
+
+============================================================
+55. OBSERVABILIDAD
+============================================================
+
+Preparar:
+
+- logs estructurados
+- error tracking
+- métricas
+- audit logs
+- health checks.
+
+============================================================
+56. ANALYTICS
+============================================================
+
+El administrador deberá poder observar:
+
+Usuarios registrados
+Usuarios activos
+DAU
+WAU
+MAU
+Retención
+Packs abiertos
+Packs vendidos
+Cartas obtenidas
+Cartas más buscadas
+Cartas más raras
+Colecciones completadas
+Puntos generados
+Puntos gastados
+Ingresos
+Canjes
+Eventos
+Misiones
+Conversión
+Actividad.
+
+============================================================
+57. DASHBOARD
+============================================================
+
+Crear dashboard administrativo con:
+
+Usuarios
+Ingresos
+Packs
+Cartas
+Actividad
+Eventos
+Alertas
+Fraude
+Canjes
+
+y métricas importantes.
+
+============================================================
+58. UX
+============================================================
+
+VYRA debe sentirse:
+
+- premium
+- misterioso
+- coleccionable
+- moderno
+- tecnológico
+- inmersivo.
+
+Evitar:
+
+- dashboards genéricos
+- colores aleatorios
+- interfaces de plantilla
+- exceso de componentes innecesarios.
+
+============================================================
+59. EXPERIENCIA DE CARTA
+============================================================
+
+La carta deberá ser un objeto visual importante.
+
+Al pasar el cursor:
+
+- movimiento
+- iluminación
+- profundidad
+- efectos.
+
+Al abrir:
+
+- reveal
+- rareza
+- animación
+- sonido opcional.
+
+============================================================
+60. RESPONSIVE
+============================================================
+
+La aplicación debe funcionar correctamente en:
+
+- desktop
+- laptop
+- tablet
+- móvil.
+
+La apertura de sobres deberá adaptarse
+a pantallas táctiles.
+
+============================================================
+61. ACCESIBILIDAD
+============================================================
+
+Implementar:
+
+- keyboard navigation
+- semantic HTML
+- contrast
+- reduced motion
+- labels
+- focus states.
+
+============================================================
+62. SONIDO
+============================================================
+
+Preparar soporte para:
+
+- apertura de sobre
+- rareza
+- revelación
+- recompensa
+- eventos.
+
+Pero:
+
+SONIDO OFF
+
+deberá ser posible.
+
+============================================================
+63. NOTIFICACIONES
+============================================================
+
+Sistema preparado para:
+
+- nuevas cartas
+- eventos
+- recompensas
+- misiones
+- colección completada
+- anuncios.
+
+============================================================
+64. SISTEMA DE CONTENIDO VIVO
+============================================================
+
+VYRA debe poder mantenerse activo sin desplegar código.
+
+El administrador debe poder lanzar:
+
+- nuevas cartas
+- nuevas colecciones
+- nuevas generaciones
+- eventos semanales
+- misiones
+- preguntas
+- lore
+- recompensas
+- cosméticos
+- sobres.
+
+============================================================
+65. FUTURAS FUNCIONALIDADES
+============================================================
+
+La arquitectura debe permitir posteriormente:
+
+- intercambio de cartas
+- marketplace
+- cartas numeradas
+- cartas limitadas
+- temporadas
+- gremios
+- amigos
+- comentarios
+- perfiles avanzados
+- competiciones
+- batallas
+- sistema de criaturas
+- juego completo.
+
+NO IMPLEMENTAR ESTAS FUNCIONES AHORA
+si no son necesarias para el MVP.
+
+Pero no diseñar la arquitectura de manera
+que sea imposible agregarlas.
+
+============================================================
+66. MVP
+============================================================
+
+El MVP funcional mínimo deberá contener:
+
+LANDING
+AUTH
+GOOGLE LOGIN
+PROFILE
+COLLECTION
+CARDS
+GENERATIONS
+COLLECTIONS
+PACKS
+PACK OPENING
+INVENTORY
+POINTS
+DAILY PACK
+DAILY MISSIONS
+EVENTS
+LORE
+REWARDS
+COSMETICS
+RANKING
+ADMIN
+PAYMENTS
+AUDIT
+SECURITY
+
+============================================================
+67. PRIORIDADES
+============================================================
+
+PRIORIDAD 1:
+
+Seguridad
+Integridad de datos
+Auth
+Usuarios
+Base de datos
+
+PRIORIDAD 2:
+
+Cartas
+Colecciones
+Inventario
+Sobres
+Apertura
+
+PRIORIDAD 3:
+
+Puntos
+Misiones
+Eventos
+Recompensas
+
+PRIORIDAD 4:
+
+Perfil
+Cosméticos
+Rankings
+Lore
+
+PRIORIDAD 5:
+
+Monetización avanzada
+Analytics
+Antifraude avanzado
+
+============================================================
+68. REGLA DE ADMINISTRACIÓN
+============================================================
+
+REGLA FUNDAMENTAL:
+
+El código define las reglas.
+
+El administrador define el contenido.
+
+El administrador debe poder modificar contenido
+sin modificar código.
+
+============================================================
+69. REGLA DE SEGURIDAD
+============================================================
+
+Todo lo relacionado con:
+
+- puntos
+- cartas
+- sobres
+- recompensas
+- pagos
+- probabilidades
+- canjes
+- inventario
+
+debe ser controlado por backend.
+
+El frontend solamente solicita acciones.
+
+============================================================
+70. REGLA DE NEGOCIO
+============================================================
+
+Nunca confiar en:
+
+precio enviado por cliente.
+
+probabilidad enviada por cliente.
+
+recompensa enviada por cliente.
+
+cantidad enviada por cliente.
+
+resultado de pack enviado por cliente.
+
+balance enviado por cliente.
+
+El servidor siempre obtiene la información real
+desde la base de datos.
+
+============================================================
+71. CALIDAD DEL CÓDIGO
+============================================================
+
+Aplicar:
+
+Clean Architecture
+SOLID
+DRY
+KISS
+YAGNI
+
+Evitar:
+
+- funciones gigantes
+- archivos gigantes
+- componentes monolíticos
+- lógica duplicada
+- lógica de negocio en UI
+- queries sin necesidad
+- código muerto
+- magic numbers.
+
+============================================================
+72. TESTING
+============================================================
+
+Crear:
+
+Unit Tests
+Integration Tests
+E2E Tests
+
+Priorizar pruebas sobre:
+
+- autenticación
+- inventario
+- apertura de sobres
+- RNG
+- recompensas
+- puntos
+- pagos
+- canjes
+- permisos.
+
+============================================================
+73. MIGRACIONES
+============================================================
+
+Toda modificación de base de datos deberá realizarse
+mediante migraciones.
+
+Nunca modificar producción manualmente sin migración.
+
+============================================================
+74. SEEDS
+============================================================
+
+Crear datos iniciales para:
+
+- rarezas
+- variantes
+- generaciones
+- colección demo
+- cartas demo
+- pack demo
+- misión demo
+- evento demo
+- cosméticos demo.
+
+============================================================
+75. ENVIRONMENT
+============================================================
+
+Separar:
+
+development
+staging
+production
+
+Nunca colocar:
+
+- secretos
+- API keys
+- credenciales
+- tokens
+
+en el código.
+
+Utilizar environment variables.
+
+============================================================
+76. DOCUMENTACIÓN TÉCNICA
+============================================================
+
+Crear documentación para:
+
+- instalación
+- arquitectura
+- variables de entorno
+- base de datos
+- API
+- autenticación
+- despliegue
+- administración
+- testing
+- seguridad.
+
+============================================================
+77. ESTRUCTURA DEL PROYECTO
+============================================================
+
+Crear una estructura profesional.
+
+Ejemplo:
+
+/apps
+  /web
+  /api
+
+/packages
+  /database
+  /shared
+  /ui
+  /config
+
+/docs
+
+/infrastructure
+
+La estructura definitiva podrá variar
+si existe una razón arquitectónica mejor.
+
+============================================================
+78. DESARROLLO
+============================================================
+
+No intentar crear todo de forma desordenada.
+
+Trabajar por fases:
+
+FASE 1
+Arquitectura
+
+FASE 2
+Database
+
+FASE 3
+Auth
+
+FASE 4
+Core Backend
+
+FASE 5
+Core Frontend
+
+FASE 6
+Cartas
+
+FASE 7
+Colecciones
+
+FASE 8
+Inventario
+
+FASE 9
+Packs
+
+FASE 10
+Pack Opening
+
+FASE 11
+Points
+
+FASE 12
+Missions
+
+FASE 13
+Events
+
+FASE 14
+Lore
+
+FASE 15
+Rewards
+
+FASE 16
+Profile
+
+FASE 17
+Admin
+
+FASE 18
+Payments
+
+FASE 19
+Security
+
+FASE 20
+Testing
+
+FASE 21
+Production
+
+============================================================
+79. REGLA DE EJECUCIÓN
+============================================================
+
+No avances silenciosamente cuando una decisión
+pueda afectar la arquitectura.
+
+Si encuentras un problema:
+
+1. Identifícalo.
+2. Explica brevemente el problema.
+3. Propón la solución.
+4. Implementa la solución más adecuada.
+
+No preguntes por detalles triviales.
+
+Toma decisiones profesionales.
+
+============================================================
+80. REGLA DE NO SOBREINGENIERÍA
+============================================================
+
+No implementar funcionalidades futuras
+si no son necesarias para el MVP.
+
+Pero preparar interfaces y arquitectura
+para su futura incorporación.
+
+============================================================
+81. RESULTADO ESPERADO
+============================================================
+
+El resultado final deberá ser una plataforma donde:
+
+USUARIO NO REGISTRADO
+        ↓
+LANDING
+        ↓
+LORE
+        ↓
+INFORMACIÓN VYRA
+        ↓
+REGISTRO
+        ↓
+LOGIN
+        ↓
+DASHBOARD
+        ↓
+SOBRE DIARIO
+        +
+MISIONES
+        +
+EVENTOS
+        ↓
+PACK
+        ↓
+APERTURA ANIMADA
+        ↓
+CARTAS
+        ↓
+INVENTARIO
+        ↓
+COLECCIÓN
+        ↓
+PROGRESO
+        ↓
+PUNTOS
+        ↓
+COSMÉTICOS
+        ↓
+RANKING
+        ↓
+RECOMPENSAS
+
+Y paralelamente:
+
+ADMIN
+  ↓
+CREAR GENERACIÓN
+  ↓
+CREAR COLECCIÓN
+  ↓
+CREAR CRIATURAS
+  ↓
+CREAR CARTAS
+  ↓
+CREAR SOBRES
+  ↓
+CONFIGURAR PROBABILIDADES
+  ↓
+CREAR EVENTOS
+  ↓
+CREAR MISIONES
+  ↓
+PUBLICAR LORE
+  ↓
+CONFIGURAR RECOMPENSAS
+  ↓
+LANZAR CONTENIDO
+
+Todo esto sin modificar código.
+
+============================================================
+82. CRITERIO FINAL
+============================================================
+
+No quiero un prototipo visual.
+
+Quiero una base de producto real.
+
+Cada módulo deberá estar pensado para:
+
+- seguridad
+- escalabilidad
+- mantenibilidad
+- monetización
+- crecimiento de contenido
+- experiencia de usuario
+- prevención de fraude
+- auditoría.
+
+La plataforma debe poder comenzar pequeña
+y crecer hasta miles o millones de usuarios
+sin tener que reconstruirse desde cero.
+
+============================================================
+83. PRIMERA TAREA
+============================================================
+
+ANTES DE CREAR COMPONENTES VISUALES:
+
+1. Analiza este prompt.
+2. Diseña la arquitectura completa.
+3. Diseña el modelo de datos.
+4. Define los módulos.
+5. Define las dependencias.
+6. Define las APIs principales.
+7. Define los flujos críticos.
+8. Define permisos.
+9. Define seguridad.
+10. Define estructura de carpetas.
+
+Después presenta:
+
+A. Arquitectura
+B. Diagrama de módulos
+C. Modelo de datos
+D. Estructura del proyecto
+E. Roadmap de implementación
+
+Una vez aprobado conceptualmente:
+
+COMIENZA A IMPLEMENTAR FASE 1.
+
+No generes una demo descartable.
+
+Construye VYRA como producto real.

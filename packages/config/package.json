@@ -1,0 +1,12 @@
+{
+  "name": "@vyra/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "eslint.base.mjs"
+  ],
+  "exports": {
+    "./eslint": "./eslint.base.mjs"
+  }
+}

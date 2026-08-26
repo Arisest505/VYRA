@@ -1,0 +1,32 @@
+{
+  "name": "vyra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VYRA — plataforma web de coleccionismo, cartas, recompensas y lore",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run start:dev -w @vyra/api",
+    "dev:web": "npm run dev -w @vyra/web",
+    "build": "npm run build -w @vyra/database && npm run build -w @vyra/shared && npm run build -w @vyra/api && npm run build -w @vyra/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:up": "docker compose -f infrastructure/docker-compose.yml up -d",
+    "db:down": "docker compose -f infrastructure/docker-compose.yml down",
+    "db:logs": "docker compose -f infrastructure/docker-compose.yml logs -f",
+    "db:generate": "npm run prisma:generate -w @vyra/database",
+    "db:migrate": "npm run prisma:migrate -w @vyra/database",
+    "db:seed": "npm run prisma:seed -w @vyra/database",
+    "db:studio": "npm run prisma:studio -w @vyra/database"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
