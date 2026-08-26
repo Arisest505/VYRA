@@ -13,6 +13,7 @@ import { InventoryModule } from "./inventory/inventory.module";
 import { LoreModule } from "./lore/lore.module";
 import { MissionsModule } from "./missions/missions.module";
 import { PacksModule } from "./packs/packs.module";
+import { PaymentsModule } from "./payments/payments.module";
 import { ProfileModule } from "./profile/profile.module";
 import { RewardsModule } from "./rewards/rewards.module";
 import { AuthGuard } from "./common/guards/auth.guard";
@@ -43,6 +44,7 @@ import { UsersModule } from "./users/users.module";
     LoreModule,
     CosmeticsModule,
     ProfileModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [

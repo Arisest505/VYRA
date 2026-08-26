@@ -12,6 +12,7 @@ export function PacksView(): React.ReactElement {
   const [owned, setOwned] = useState<Record<string, number>>({});
   const [opening, setOpening] = useState<PackSummary | null>(null);
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -44,6 +45,21 @@ export function PacksView(): React.ReactElement {
     }
   }
 
+  async function buy(packId: string): Promise<void> {
+    setError(null);
+    const res = await fetch("/api/v1/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ packId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.initPoint) {
+      window.location.href = data.initPoint;
+    } else {
+      setError(data.message ?? "No se pudo crear la orden de compra.");
+    }
+  }
+
   if (loading) {
     return <div className="animate-pulse py-20 text-center text-muted">Cargando…</div>;
   }
@@ -68,6 +84,12 @@ export function PacksView(): React.ReactElement {
       {claimMsg && (
         <p className="rounded-2xl border border-white/10 bg-surface p-4 text-sm text-muted">
           {claimMsg}
+        </p>
+      )}
+
+      {error && (
+        <p className="rounded-2xl border border-white/10 bg-surface p-4 text-sm text-red-300">
+          {error}
         </p>
       )}
 
@@ -106,7 +128,7 @@ export function PacksView(): React.ReactElement {
                 >
                   Abrir sobre {qty > 0 ? `(×${qty})` : ""}
                 </Button>
-                <Button variant="outline" disabled title="Próximamente">
+                <Button variant="outline" onClick={() => buy(pack.id)}>
                   Comprar
                 </Button>
               </div>
