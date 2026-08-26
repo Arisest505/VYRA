@@ -241,20 +241,40 @@ async function main(): Promise<void> {
     });
   }
 
-  // ── Mission ──────────────────────────────────────────────
-  await prisma.mission.upsert({
-    where: { code: "MISSION_OPEN_1" },
-    update: { status: "ACTIVE" },
-    create: {
+  // ── Missions ─────────────────────────────────────────────
+  const missions = [
+    {
       code: "MISSION_OPEN_1",
       name: "Abre tu primer sobre",
       description: "Abre 1 sobre para completar la misión.",
       type: "OPEN_PACKS",
       objective: { target: 1 },
       rewardPoints: 100,
-      status: "ACTIVE",
     },
-  });
+    {
+      code: "MISSION_OPEN_5",
+      name: "Coleccionista de sobres",
+      description: "Abre 5 sobres en total.",
+      type: "OPEN_PACKS",
+      objective: { target: 5 },
+      rewardPoints: 300,
+    },
+    {
+      code: "MISSION_DISCOVER_3",
+      name: "Descubre 3 criaturas",
+      description: "Descubre 3 criaturas nuevas.",
+      type: "DISCOVER_CARDS",
+      objective: { target: 3 },
+      rewardPoints: 150,
+    },
+  ];
+  for (const m of missions) {
+    await prisma.mission.upsert({
+      where: { code: m.code },
+      update: { status: "ACTIVE" },
+      create: { ...m, status: "ACTIVE" },
+    });
+  }
 
   // ── Event (Lore quiz) ────────────────────────────────────
   const event = await prisma.event.upsert({
@@ -441,6 +461,29 @@ async function main(): Promise<void> {
         },
         update: {},
         create: { userId: demoUser.id, cosmeticId: avatar.id },
+      });
+    }
+
+    // Puntos iniciales del usuario demo (via ledger)
+    const existingLedger = await prisma.pointsLedger.findFirst({
+      where: { userId: demoUser.id, source: "PROMOTION" },
+    });
+    if (!existingLedger) {
+      await prisma.$transaction(async (tx) => {
+        const profile = await tx.profile.upsert({
+          where: { userId: demoUser.id },
+          update: { points: { increment: 500 } },
+          create: { userId: demoUser.id, points: 500 },
+        });
+        await tx.pointsLedger.create({
+          data: {
+            userId: demoUser.id,
+            amount: 500,
+            type: "CREDIT",
+            source: "PROMOTION",
+            balanceAfter: profile.points,
+          },
+        });
       });
     }
   }

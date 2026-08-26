@@ -7,6 +7,7 @@ import {
 import { prisma } from "@vyra/database";
 import type { Prisma } from "@vyra/database";
 import { IdempotencyService } from "../idempotency/idempotency.service";
+import { MissionsService } from "../missions/missions.service";
 import { DropEngineService } from "./drop-engine.service";
 
 @Injectable()
@@ -14,6 +15,7 @@ export class PacksService {
   constructor(
     private readonly dropEngine: DropEngineService,
     private readonly idempotency: IdempotencyService,
+    private readonly missions: MissionsService,
   ) {}
 
   listPacks() {
@@ -46,6 +48,12 @@ export class PacksService {
         replayed: true,
       };
     }
+
+    const ownedBefore = await prisma.cardOwnership.findMany({
+      where: { userId },
+      select: { cardId: true },
+    });
+    const ownedSet = new Set(ownedBefore.map((o) => o.cardId));
 
     const outcome = await this.idempotency.execute(
       idempotencyKey,
@@ -110,6 +118,17 @@ export class PacksService {
             replayed: true,
           }
         : { openingId: null, seed: null, results: [], replayed: true };
+    }
+
+    const results = outcome.result.results;
+    const newCardIds = new Set(
+      results.filter((r) => !ownedSet.has(r.cardId)).map((r) => r.cardId),
+    );
+    await this.missions.track(userId, "OPEN_PACKS", 1).catch(() => undefined);
+    if (newCardIds.size > 0) {
+      await this.missions
+        .track(userId, "DISCOVER_CARDS", newCardIds.size)
+        .catch(() => undefined);
     }
 
     return { ...outcome.result, replayed: false };

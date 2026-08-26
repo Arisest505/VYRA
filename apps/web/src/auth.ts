@@ -77,10 +77,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   events: {
     async createUser({ user }) {
+      if (!user.id) return;
       const base = user.name ?? user.email?.split("@")[0] ?? "user";
       await prisma.user.update({
         where: { id: user.id },
         data: { username: generateUsername(base) },
+      });
+      await prisma.profile.upsert({
+        where: { userId: user.id },
+        update: {},
+        create: { userId: user.id },
       });
     },
   },
