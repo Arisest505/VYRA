@@ -3,6 +3,7 @@ import SignOutButton from "@/components/auth/sign-out-button";
 
 const NAV = [
   { href: "/coleccion", label: "Catálogo" },
+  { href: "/packs", label: "Sobres" },
   { href: "/collection", label: "Mi colección" },
   { href: "/inventory", label: "Inventario" },
 ];

@@ -263,8 +263,9 @@ model User {
   cardOwnerships      CardOwnership[]
   missionProgress     MissionProgress[]
   eventParticipations EventParticipation[]
-  packOpenings        PackOpening[]
-  pointsLedger        PointsLedger[]
+  packOpenings      PackOpening[]
+  dailyClaims       DailyClaim[]
+  pointsLedger      PointsLedger[]
   rewardGrants        RewardGrant[]
   userCosmetics       UserCosmetic[]
   equipment           UserEquipment?
@@ -836,6 +837,19 @@ model IdempotencyKey {
   updatedAt DateTime          @updatedAt
 
   @@index([operation, createdAt])
+}
+
+model DailyClaim {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  claimDate String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, claimDate])
+  @@index([userId, type])
 }
 
 // ────────────────────────────────────────────────────────────
