@@ -7,7 +7,9 @@ import { AuditModule } from "./audit/audit.module";
 import { CatalogModule } from "./catalog/catalog.module";
 import { CollectionModule } from "./collection/collection.module";
 import { EconomyModule } from "./economy/economy.module";
+import { EventsModule } from "./events/events.module";
 import { InventoryModule } from "./inventory/inventory.module";
+import { LoreModule } from "./lore/lore.module";
 import { MissionsModule } from "./missions/missions.module";
 import { PacksModule } from "./packs/packs.module";
 import { AuthGuard } from "./common/guards/auth.guard";
@@ -33,6 +35,8 @@ import { UsersModule } from "./users/users.module";
     PacksModule,
     EconomyModule,
     MissionsModule,
+    EventsModule,
+    LoreModule,
   ],
   controllers: [AppController],
   providers: [

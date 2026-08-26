@@ -272,10 +272,11 @@ model User {
   orders              Order[]
   redemptions         Redemption[]
   withdrawals         Withdrawal[]
-  userAchievements    UserAchievement[]
-  rankingEntries      RankingEntry[]
-  auditLogs           AuditLog[]
-  notifications       Notification[]
+  userAchievements  UserAchievement[]
+  rankingEntries    RankingEntry[]
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+  userAnswers       UserAnswer[]
 
   @@index([status])
   @@index([riskLevel])
@@ -754,6 +755,7 @@ model Question {
 
   event   Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
   answers Answer[]
+  userAnswers UserAnswer[]
 
   @@index([eventId])
 }
@@ -765,9 +767,26 @@ model Answer {
   isCorrect  Boolean @default(false)
   order      Int
 
-  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question    Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userAnswers UserAnswer[]
 
   @@index([questionId])
+}
+
+model UserAnswer {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  answerId   String
+  correct    Boolean
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer   Answer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId])
 }
 
 // ────────────────────────────────────────────────────────────

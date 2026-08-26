@@ -5,6 +5,7 @@ const NAV = [
   { href: "/coleccion", label: "Catálogo" },
   { href: "/packs", label: "Sobres" },
   { href: "/missions", label: "Misiones" },
+  { href: "/events", label: "Eventos" },
   { href: "/collection", label: "Mi colección" },
   { href: "/inventory", label: "Inventario" },
 ];

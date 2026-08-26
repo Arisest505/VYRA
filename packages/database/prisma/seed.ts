@@ -321,6 +321,100 @@ async function main(): Promise<void> {
     });
   }
 
+  // Preguntas adicionales del evento
+  const extraQuestions = [
+    {
+      code: "Q_NEXA_2",
+      prompt: "¿Cuál es el núcleo de la criatura Nexa?",
+      difficulty: "EASY",
+      rewardPoints: 30,
+      answers: [
+        { text: "Aether", correct: true },
+        { text: "Pyros", correct: false },
+        { text: "Umbra", correct: false },
+        { text: "Aqua", correct: false },
+      ],
+    },
+    {
+      code: "Q_NEXA_3",
+      prompt: "¿Qué bioma habita la criatura Volthra?",
+      difficulty: "MEDIUM",
+      rewardPoints: 40,
+      answers: [
+        { text: "Bosque Etéreo", correct: false },
+        { text: "Cráter Ígneo", correct: true },
+        { text: "Abismo Marino", correct: false },
+        { text: "Dominio Umbrío", correct: false },
+      ],
+    },
+  ];
+  for (const eq of extraQuestions) {
+    const q = await prisma.question.upsert({
+      where: { code: eq.code },
+      update: {},
+      create: {
+        code: eq.code,
+        eventId: event.id,
+        prompt: eq.prompt,
+        difficulty: eq.difficulty as "EASY" | "MEDIUM" | "HARD",
+        rewardPoints: eq.rewardPoints,
+      },
+    });
+    for (let i = 0; i < eq.answers.length; i += 1) {
+      const a = eq.answers[i]!;
+      await prisma.answer.upsert({
+        where: { id: `${q.id}-${i}` },
+        update: { text: a.text, isCorrect: a.correct },
+        create: {
+          id: `${q.id}-${i}`,
+          questionId: q.id,
+          text: a.text,
+          isCorrect: a.correct,
+          order: i,
+        },
+      });
+    }
+  }
+
+  // ── Lore ─────────────────────────────────────────────────
+  const loreChapters = [
+    {
+      code: "LORE_CH1",
+      title: "Capítulo I — El Despertar de Nexa",
+      content:
+        "Cuando el núcleo Aether se fragmentó, el eco de Nexa despertó a las criaturas que dormían entre los biomas. El Bosque Etéreo fue el primero en responder, y de su luz nació Nexa, la primera de los Wisp.",
+      order: 1,
+    },
+    {
+      code: "LORE_CH2",
+      title: "Capítulo II — La Fragmentación",
+      content:
+        "La fragmentación dividió el mundo en seis biomas: el Bosque Etéreo, el Cráter Ígneo, el Yermo Rocoso, el Abismo Marino, el Dominio Umbrío y el Cenit Radiante. Cada uno alberga un núcleo distinto.",
+      order: 2,
+    },
+    {
+      code: "LORE_CH3",
+      title: "Capítulo III — Los Núcleos",
+      content:
+        "Aether, Pyros, Terra, Aqua, Umbra y Lumen son los seis núcleos primigenios. Cada criatura de VYRA está ligada a uno de ellos, y su poder define su esencia.",
+      order: 3,
+    },
+  ];
+  for (const lc of loreChapters) {
+    await prisma.loreChapter.upsert({
+      where: { code: lc.code },
+      update: { status: "PUBLISHED" },
+      create: {
+        code: lc.code,
+        title: lc.title,
+        content: lc.content,
+        order: lc.order,
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+      },
+    });
+  }
+
   // ── Cosmetics ────────────────────────────────────────────
   const cosmetics = [
     { code: "AVATAR_NEXA", name: "Avatar de Nexa", type: "AVATAR", pricePoints: 200 },
