@@ -1,0 +1,23 @@
+node_modules
+.next
+dist
+coverage
+.git
+.github
+*.log
+*.tsbuildinfo
+
+# Env (secrets)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Docs / misc
+docs
+.vscode
+.idea

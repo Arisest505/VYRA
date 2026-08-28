@@ -51,6 +51,11 @@ npm run dev
 | `npm run lint` / `typecheck` / `test` | Calidad de código |
 | `npm run db:up` / `db:down` / `db:logs` | Ciclo de vida de la infraestructura |
 | `npm run db:generate` / `db:migrate` / `db:seed` / `db:studio` | Gestión de base de datos |
+| `npm run test` | Pruebas unitarias (Jest) |
+
+## Despliegue
+
+Ver [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) para la guía de despliegue (Docker, CI, checklist de producción).
 
 ## Estructura
 
