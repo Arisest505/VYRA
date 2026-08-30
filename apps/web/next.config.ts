@@ -6,10 +6,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client"],
   allowedDevOrigins: ["host.docker.internal"],
   async rewrites() {
+    const apiUrl = process.env.API_INTERNAL_URL ?? "https://vyra-api-bgu9.onrender.com/api";
     return [
       {
         source: "/api/v1/:path*",
-        destination: `${process.env.API_INTERNAL_URL ?? "http://localhost:4000/api"}/:path*`,
+        destination: `${apiUrl}/:path*`,
       },
     ];
   },
