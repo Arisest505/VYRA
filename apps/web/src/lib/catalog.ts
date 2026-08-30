@@ -23,8 +23,11 @@ export interface CatalogCollection {
 export interface CatalogCardListItem {
   id: string;
   code: string;
+  cardCode: string;
   number: number;
   isSecret: boolean;
+  imageUrl: string | null;
+  variant: { code: string; name: string };
   creature: {
     id: string;
     name: string;
@@ -40,7 +43,6 @@ export interface CatalogCardListItem {
     code: string;
     name: string;
   };
-  variantCount: number;
 }
 
 export interface CardsResponse {
@@ -56,6 +58,7 @@ export interface CardDetail {
   code: string;
   number: number;
   isSecret: boolean;
+  imageUrl: string | null;
   pricePoints: number | null;
   priceAmount: string | null;
   creature: {

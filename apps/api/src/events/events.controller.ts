@@ -24,6 +24,9 @@ export class EventsController {
     @Param("id") id: string,
     @Body() body: AnswerEventDto,
   ) {
-    return this.eventsService.answer(user.id, id, body.questionId, body.answerId);
+    return this.eventsService.answer(user.id, id, body.questionId, {
+      answerId: body.answerId,
+      text: body.text,
+    });
   }
 }

@@ -1,0 +1,3 @@
+{
+  "buildCommand": "cd ../.. && npm run db:generate && npm run build -w @vyra/database && npm run build -w @vyra/shared && npm run build -w @vyra/web"
+}

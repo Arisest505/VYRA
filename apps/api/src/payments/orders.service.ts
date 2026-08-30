@@ -40,6 +40,7 @@ export class OrdersService {
       throw new NotFoundException("Sobre no encontrado");
     }
     const unitPrice = Number(pack.priceAmount);
+    const quantity = pack.quantity ?? 1;
 
     const order = await prisma.order.create({
       data: {
@@ -49,7 +50,7 @@ export class OrdersService {
         currency: pack.priceCurrency,
         provider: "MERCADOPAGO",
         items: {
-          create: [{ type: "PACK", refId: packId, quantity: 1, unitPrice }],
+          create: [{ type: "PACK", refId: packId, quantity, unitPrice }],
         },
       },
       include: { items: true },

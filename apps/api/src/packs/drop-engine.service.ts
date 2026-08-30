@@ -16,6 +16,7 @@ export interface DropResult {
   variantId: string;
   code: string;
   name: string;
+  imageUrl: string | null;
   rarity: { code: string; name: string; color: string | null };
   variant: { code: string; name: string };
 }
@@ -93,7 +94,10 @@ export class DropEngineService {
       );
       const cv =
         allowed.length > 0
-          ? this.weighted(allowed, (v) => Number(v.variant.probability) || 1)
+          ? this.weighted(
+              allowed,
+              (v) => Number(v.probability) || Number(v.variant.probability) || 1,
+            )
           : card.variants[0];
       if (!cv) continue;
 
@@ -102,6 +106,7 @@ export class DropEngineService {
         variantId: cv.variantId,
         code: card.code,
         name: card.creature.name,
+        imageUrl: card.imageUrl,
         rarity: {
           code: card.rarity.code,
           name: card.rarity.name,

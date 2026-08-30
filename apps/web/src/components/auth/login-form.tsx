@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { GoogleIcon } from "./google-icon";
 
 const inputClass =
-  "w-full rounded-lg border border-white/10 bg-neutral-800/60 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 outline-none transition focus:border-violet-400";
+  "w-full rounded-xl bg-white px-3 py-2.5 text-sm text-foreground ring-1 ring-border outline-none transition placeholder:text-muted focus:ring-2 focus:ring-primary/40";
 
 type Messages = Record<string, string | string[] | undefined>;
 
@@ -21,13 +21,11 @@ function statusMessage(messages: Messages): string | null {
 }
 
 export default function LoginForm({ messages }: { messages: Messages }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true";
   const info = statusMessage(messages);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>): Promise<void> {
@@ -44,32 +42,36 @@ export default function LoginForm({ messages }: { messages: Messages }) {
       setLoading(false);
       return;
     }
-    router.push("/");
-    router.refresh();
+    window.location.href = "/";
   }
 
   return (
     <div className="space-y-4">
       {info && (
-        <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+        <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600">
           {info}
         </p>
       )}
       {error && (
-        <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-300">
+        <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-600">
           {error}
         </p>
       )}
 
-      {googleEnabled && (
-        <button
-          type="button"
-          onClick={() => signIn("google", { callbackUrl: "/" })}
-          className="w-full rounded-lg border border-white/10 bg-white px-3 py-2 text-sm font-medium text-neutral-900 transition hover:bg-neutral-200"
-        >
-          Continuar con Google
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => signIn("google", { callbackUrl: "/" })}
+        className="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-foreground ring-1 ring-border transition hover:bg-foreground/5"
+      >
+        <GoogleIcon className="h-5 w-5" />
+        Continuar con Google
+      </button>
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted">o con email</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
 
       <form onSubmit={onSubmit} className="space-y-3">
         <input
@@ -93,17 +95,17 @@ export default function LoginForm({ messages }: { messages: Messages }) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-violet-500 px-3 py-2 text-sm font-semibold text-white transition hover:bg-violet-400 disabled:opacity-50"
+          className="w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_24px_rgba(13,148,136,0.28)] transition hover:bg-primary/90 disabled:opacity-50"
         >
           {loading ? "Entrando…" : "Iniciar sesión"}
         </button>
       </form>
 
-      <div className="flex items-center justify-between text-xs text-neutral-400">
-        <Link href="/forgot-password" className="hover:text-neutral-200">
+      <div className="flex items-center justify-between text-xs text-muted">
+        <Link href="/forgot-password" className="hover:text-foreground">
           ¿Olvidaste tu contraseña?
         </Link>
-        <Link href="/register" className="hover:text-neutral-200">
+        <Link href="/register" className="font-semibold text-primary hover:text-primary/80">
           Crear cuenta
         </Link>
       </div>

@@ -15,6 +15,7 @@ interface CollectibleCardProps {
   code: string;
   rarityCode: string;
   color?: string | null;
+  image?: string | null;
   className?: string;
   reveal?: boolean;
 }
@@ -24,6 +25,7 @@ export function CollectibleCard({
   code,
   rarityCode,
   color,
+  image,
   className,
   reveal = true,
 }: CollectibleCardProps): React.ReactElement {
@@ -74,24 +76,38 @@ export function CollectibleCard({
         }}
       >
         <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#0d0818]">
-          {/* Art */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `radial-gradient(120% 80% at 50% 18%, ${hexToRgba(c, 0.38)}, transparent 58%), radial-gradient(80% 60% at 50% 100%, ${hexToRgba(c, 0.12)}, transparent 60%), linear-gradient(165deg, #1a1128 0%, #0b0714 100%)`,
-            }}
-          />
+          {image ? (
+            <>
+              <img
+                src={image}
+                alt={name}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/70 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+            </>
+          ) : (
+            <>
+              {/* Art */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `radial-gradient(120% 80% at 50% 18%, ${hexToRgba(c, 0.38)}, transparent 58%), radial-gradient(80% 60% at 50% 100%, ${hexToRgba(c, 0.12)}, transparent 60%), linear-gradient(165deg, #1a1128 0%, #0b0714 100%)`,
+                }}
+              />
 
-          {/* Core orb */}
-          <div className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2">
-            <div
-              className="h-24 w-24 rounded-full blur-[1px]"
-              style={{
-                background: `radial-gradient(circle at 35% 35%, #ffffff55, ${hexToRgba(c, 0.9)} 45%, ${hexToRgba(c, 0.15)} 75%)`,
-                boxShadow: `0 0 60px ${hexToRgba(c, 0.8)}`,
-              }}
-            />
-          </div>
+              {/* Core orb */}
+              <div className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2">
+                <div
+                  className="h-24 w-24 rounded-full blur-[1px]"
+                  style={{
+                    background: `radial-gradient(circle at 35% 35%, #ffffff55, ${hexToRgba(c, 0.9)} 45%, ${hexToRgba(c, 0.15)} 75%)`,
+                    boxShadow: `0 0 60px ${hexToRgba(c, 0.8)}`,
+                  }}
+                />
+              </div>
+            </>
+          )}
 
           {/* Code */}
           <div className="absolute left-3 top-3 flex items-center gap-1.5">
@@ -99,7 +115,7 @@ export function CollectibleCard({
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: c }}
             />
-            <span className="font-display text-[10px] font-medium tracking-widest text-white/50">
+            <span className="font-display text-[10px] font-medium tracking-widest text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">
               {code}
             </span>
           </div>
@@ -109,10 +125,13 @@ export function CollectibleCard({
             className="absolute inset-x-0 bottom-0 flex flex-col gap-1 px-4 pb-4"
             style={{ transform: "translateZ(30px)" }}
           >
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em]" style={{ color: c }}>
+            <span
+              className="text-[10px] font-bold uppercase tracking-[0.2em] [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]"
+              style={{ color: c }}
+            >
               {meta.label}
             </span>
-            <span className="font-display text-xl font-bold leading-tight text-white">
+            <span className="font-display text-xl font-bold leading-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
               {name}
             </span>
           </div>

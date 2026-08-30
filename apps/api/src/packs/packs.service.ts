@@ -10,6 +10,7 @@ import { IdempotencyService } from "../idempotency/idempotency.service";
 import { AchievementsService } from "../achievements/achievements.service";
 import { MissionsService } from "../missions/missions.service";
 import { RewardService } from "../rewards/rewards.service";
+import { ProgressionService } from "../progression/progression.service";
 import { DropEngineService } from "./drop-engine.service";
 
 @Injectable()
@@ -20,12 +21,16 @@ export class PacksService {
     private readonly missions: MissionsService,
     private readonly rewards: RewardService,
     private readonly achievements: AchievementsService,
+    private readonly progression: ProgressionService,
   ) {}
 
   listPacks() {
     return prisma.pack.findMany({
       where: { status: "ACTIVE" },
       orderBy: { createdAt: "asc" },
+      include: {
+        generation: { select: { id: true, name: true } },
+      },
     });
   }
 
@@ -135,6 +140,12 @@ export class PacksService {
         .catch(() => undefined);
     }
     await this.achievements.check(userId).catch(() => undefined);
+    await this.progression
+      .onCardsObtained(
+        userId,
+        results.map((r) => ({ rarityCode: r.rarity.code })),
+      )
+      .catch(() => undefined);
 
     return { ...outcome.result, replayed: false };
   }

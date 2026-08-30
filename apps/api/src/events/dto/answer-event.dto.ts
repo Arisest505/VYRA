@@ -1,11 +1,15 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class AnswerEventDto {
   @IsString()
   @IsNotEmpty()
   questionId: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  answerId: string;
+  answerId?: string;
+
+  @IsOptional()
+  @IsString()
+  text?: string;
 }

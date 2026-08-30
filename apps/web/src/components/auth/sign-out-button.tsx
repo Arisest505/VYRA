@@ -7,7 +7,7 @@ export default function SignOutButton(): React.ReactElement {
     <button
       type="button"
       onClick={() => signOut({ callbackUrl: "/" })}
-      className="rounded-lg border border-white/10 px-3 py-2 text-sm text-neutral-200 transition hover:bg-white/10"
+      className="rounded-lg border border-border px-3 py-2 text-sm text-foreground transition hover:bg-foreground/5"
     >
       Cerrar sesión
     </button>

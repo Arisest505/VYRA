@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Pack" ADD COLUMN     "quantity" INTEGER NOT NULL DEFAULT 1,
+ALTER COLUMN "priceCurrency" SET DEFAULT 'USD';

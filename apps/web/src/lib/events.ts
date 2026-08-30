@@ -14,10 +14,15 @@ export interface EventQuestion {
   id: string;
   code: string;
   prompt: string;
+  type: string;
+  imageUrl: string | null;
   difficulty: string;
   rewardPoints: number | null;
-  answered: boolean;
+  maxAttempts: number;
+  attemptsUsed: number;
+  attemptsLeft: number;
   answeredCorrectly: boolean;
+  completed: boolean;
   answers: { id: string; text: string }[];
 }
 
@@ -28,6 +33,8 @@ export interface EventDetail {
   description: string | null;
   type: string;
   bannerUrl: string | null;
+  rewards: { type?: string; amount?: number; refId?: string } | null;
   score: number;
+  completed: boolean;
   questions: EventQuestion[];
 }

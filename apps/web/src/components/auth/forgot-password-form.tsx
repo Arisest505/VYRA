@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 const inputClass =
-  "w-full rounded-lg border border-white/10 bg-neutral-800/60 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 outline-none transition focus:border-violet-400";
+  "w-full rounded-xl bg-white px-3 py-2.5 text-sm text-foreground ring-1 ring-border outline-none transition placeholder:text-muted focus:ring-2 focus:ring-primary/40";
 
 export default function ForgotPasswordForm(): React.ReactElement {
   const [email, setEmail] = useState("");
@@ -26,13 +26,13 @@ export default function ForgotPasswordForm(): React.ReactElement {
   if (sent) {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-sm text-neutral-300">
+        <p className="text-sm text-foreground">
           Si el email existe, te enviamos un enlace para restablecer tu
           contraseña.
         </p>
         <Link
           href="/login"
-          className="text-sm text-neutral-400 hover:text-neutral-200"
+          className="text-sm text-muted hover:text-foreground"
         >
           Volver al inicio de sesión
         </Link>
@@ -54,12 +54,12 @@ export default function ForgotPasswordForm(): React.ReactElement {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-violet-500 px-3 py-2 text-sm font-semibold text-white transition hover:bg-violet-400 disabled:opacity-50"
+        className="w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
       >
         {loading ? "Enviando…" : "Enviar enlace"}
       </button>
-      <p className="text-center text-xs text-neutral-400">
-        <Link href="/login" className="hover:text-neutral-200">
+      <p className="text-center text-xs text-muted">
+        <Link href="/login" className="hover:text-foreground">
           Volver al inicio de sesión
         </Link>
       </p>

@@ -91,6 +91,7 @@ enum EventType {
   SPECIAL
   CHALLENGE
   COMMUNITY
+  STREAK
 }
 
 enum MissionType {
@@ -138,6 +139,7 @@ enum RewardType {
   COSMETIC
   BADGE
   TITLE
+  MONEY
   OTHER
 }
 
@@ -277,6 +279,7 @@ model User {
   auditLogs         AuditLog[]
   notifications     Notification[]
   userAnswers       UserAnswer[]
+  collectionCompletions CollectionCompletion[]
 
   @@index([status])
   @@index([riskLevel])
@@ -326,6 +329,7 @@ model Profile {
   id        String   @id @default(cuid())
   userId    String   @unique
   level     Int      @default(1)
+  xp        Int      @default(0)
   points    Int      @default(0)
   bio       String?
   title     String?
@@ -403,6 +407,7 @@ model Creature {
   description String?  @db.Text
   behavior    String?  @db.Text
   loreSummary String?  @db.Text
+  imageUrl    String?  @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -456,6 +461,7 @@ model Collection {
   type                CollectionType @default(STANDARD)
   description         String?        @db.Text
   bannerUrl           String?
+  maxCards            Int?
   generationId        String?
   status              PublishStatus  @default(DRAFT)
   startsAt            DateTime?
@@ -468,6 +474,7 @@ model Collection {
   generation Generation? @relation(fields: [generationId], references: [id], onDelete: SetNull)
   cards      Card[]
   packs      Pack[]
+  collectionCompletions CollectionCompletion[]
 
   @@index([generationId])
   @@index([status])
@@ -517,6 +524,7 @@ model Card {
   pricePoints  Int?
   priceAmount  Decimal?   @db.Decimal(10, 2)
   status       CardStatus @default(DRAFT)
+  imageUrl     String?    @db.Text
   publishedAt  DateTime?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -562,12 +570,13 @@ model Pack {
   code                 String     @unique
   name                 String
   description          String?
-  imageUrl             String?
+  imageUrl             String?    @db.Text
   priceAmount          Decimal    @db.Decimal(10, 2)
-  priceCurrency        String     @default("PEN")
+  priceCurrency        String     @default("USD")
   allowsPointsPurchase Boolean    @default(false)
   pointsPrice          Int?
   cardCount            Int        @default(5)
+  quantity             Int        @default(1)
   collectionId         String?
   generationId         String?
   status               PackStatus @default(DRAFT)
@@ -747,6 +756,8 @@ model Question {
   eventId      String?
   code         String             @unique
   prompt       String             @db.Text
+  type         String             @default("CHOICE")
+  imageUrl     String?            @db.Text
   difficulty   QuestionDifficulty @default(MEDIUM)
   rewardPoints Int?
   maxAttempts  Int                @default(1)
@@ -777,15 +788,16 @@ model UserAnswer {
   id         String   @id @default(cuid())
   userId     String
   questionId String
-  answerId   String
+  answerId   String?
+  text       String?
   correct    Boolean
   createdAt  DateTime @default(now())
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  answer   Answer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  answer   Answer?  @relation(fields: [answerId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, questionId])
+  @@index([userId, questionId])
   @@index([userId])
 }
 
@@ -797,6 +809,7 @@ model LoreChapter {
   id           String     @id @default(cuid())
   code         String     @unique
   title        String
+  subtitle     String?
   content      String     @db.Text
   coverUrl     String?
   order        Int
@@ -878,9 +891,14 @@ model DailyClaim {
 model Reward {
   id          String     @id @default(cuid())
   code        String     @unique
+  name        String?
   type        RewardType
   amount      Int?
+  pricePoints Int?
+  stock       Int?
+  remaining   Int?
   refId       String?
+  imageUrl    String?    @db.Text
   description String?
   createdAt   DateTime   @default(now())
 
@@ -911,7 +929,8 @@ model Cosmetic {
   code        String       @unique
   name        String
   type        CosmeticType
-  imageUrl    String?
+  imageUrl    String?      @db.Text
+  animation   String?
   pricePoints Int?
   priceAmount Decimal?     @db.Decimal(10, 2)
   rarityId    String?
@@ -1023,6 +1042,8 @@ model Redemption {
   pointsCost  Int
   status      RedemptionStatus @default(REQUESTED)
   description String?
+  rewardId    String?
+  data        Json?
   requestedAt DateTime         @default(now())
   reviewedAt  DateTime?
   fulfilledAt DateTime?
@@ -1142,4 +1163,61 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, read, createdAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  title     String
+  body      String   @db.Text
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([archived, createdAt])
+}
+
+model SystemSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Biome {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Species {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model LevelBorder {
+  id        String   @id @default(cuid())
+  name      String
+  imageUrl  String   @db.Text
+  color     String?
+  minLevel  Int      @default(1)
+  maxLevel  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([minLevel])
+}
+
+model CollectionCompletion {
+  id           String   @id @default(cuid())
+  userId       String
+  collectionId String
+  completedAt  DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, collectionId])
+  @@index([userId])
 }

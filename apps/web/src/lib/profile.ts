@@ -4,10 +4,18 @@ export interface CosmeticItem {
   name: string;
   type: string;
   imageUrl: string | null;
+  animation: string | null;
   pricePoints: number | null;
   available: boolean;
   owned: boolean;
   equipped: boolean;
+}
+
+export interface LevelBorderInfo {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+  color: string | null;
 }
 
 export interface ProfileData {
@@ -15,9 +23,12 @@ export interface ProfileData {
   name: string | null;
   image: string | null;
   level: number;
+  xp: number;
   points: number;
   bio: string | null;
   title: string | null;
+  vyraColor: string;
+  levelBorder: LevelBorderInfo | null;
   stats: {
     uniqueCards: number;
     totalCards: number;

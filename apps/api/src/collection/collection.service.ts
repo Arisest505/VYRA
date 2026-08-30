@@ -14,7 +14,7 @@ export class CollectionService {
       prisma.user.findUnique({ where: { id: userId } }),
     ]);
 
-    const uniqueCards = new Set(owned.map((o) => o.cardId)).size;
+    const uniqueCards = owned.length;
     const totalCards = owned.reduce((sum, o) => sum + o.quantity, 0);
 
     return {
@@ -30,19 +30,35 @@ export class CollectionService {
     const [collections, owned] = await Promise.all([
       prisma.collection.findMany({
         where: { status: "ACTIVE" },
-        include: { cards: { select: { id: true } } },
+        include: {
+          cards: {
+            include: { variants: { select: { variantId: true } } },
+          },
+        },
       }),
       prisma.cardOwnership.findMany({
         where: { userId },
-        select: { cardId: true },
+        select: { cardId: true, variantId: true },
       }),
     ]);
 
-    const ownedSet = new Set(owned.map((o) => o.cardId));
+    const ownedSet = new Set(owned.map((o) => `${o.cardId}:${o.variantId}`));
 
     const collectionsProgress = collections.map((c) => {
-      const total = c.cards.length;
-      const ownedCount = c.cards.filter((card) => ownedSet.has(card.id)).length;
+      let total = 0;
+      let ownedCount = 0;
+      for (const card of c.cards) {
+        const variantIds = card.variants.map((v) => v.variantId);
+        if (variantIds.length === 0) {
+          total += 1;
+          if (ownedSet.has(`${card.id}:`)) ownedCount += 1;
+        } else {
+          for (const variantId of variantIds) {
+            total += 1;
+            if (ownedSet.has(`${card.id}:${variantId}`)) ownedCount += 1;
+          }
+        }
+      }
       return {
         code: c.code,
         name: c.name,
@@ -53,9 +69,15 @@ export class CollectionService {
       };
     });
 
-    const globalTotal = collections.reduce((s, c) => s + c.cards.length, 0);
+    const globalTotal = collections.reduce((s, c) => s + c.cards.reduce((x, card) => x + (card.variants.length || 1), 0), 0);
     const globalOwned = collections.reduce(
-      (s, c) => s + c.cards.filter((card) => ownedSet.has(card.id)).length,
+      (s, c) =>
+        s +
+        c.cards.reduce((x, card) => {
+          const variantIds = card.variants.map((v) => v.variantId);
+          if (variantIds.length === 0) return x + (ownedSet.has(`${card.id}:`) ? 1 : 0);
+          return x + variantIds.filter((vid) => ownedSet.has(`${card.id}:${vid}`)).length;
+        }, 0),
       0,
     );
 
@@ -102,6 +124,7 @@ export class CollectionService {
     const cards = rows.map((r) => ({
       cardCode: r.cardVariant.card.code,
       name: r.cardVariant.card.creature.name,
+      imageUrl: r.cardVariant.card.imageUrl,
       rarity: {
         code: r.cardVariant.card.rarity.code,
         name: r.cardVariant.card.rarity.name,
@@ -110,6 +133,7 @@ export class CollectionService {
       variant: {
         code: r.cardVariant.variant.code,
         name: r.cardVariant.variant.name,
+        artUrl: r.cardVariant.artUrl,
       },
       collection: {
         code: r.cardVariant.card.collection.code,

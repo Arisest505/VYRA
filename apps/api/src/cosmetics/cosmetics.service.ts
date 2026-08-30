@@ -46,6 +46,7 @@ export class CosmeticsService {
       name: c.name,
       type: c.type,
       imageUrl: c.imageUrl,
+      animation: c.animation,
       pricePoints: c.pricePoints,
       available: c.available,
       owned: ownedSet.has(c.id),

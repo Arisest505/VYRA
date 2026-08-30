@@ -30,51 +30,63 @@ export class CatalogService {
       ...(query.collection ? { collection: { code: query.collection } } : {}),
       ...(query.generation ? { generation: { code: query.generation } } : {}),
       ...(query.rarity ? { rarity: { code: query.rarity } } : {}),
-      ...(query.search
-        ? {
-            OR: [
-              { creature: { name: { contains: query.search, mode: "insensitive" } } },
-              { code: { contains: query.search, mode: "insensitive" } },
-            ],
-          }
-        : {}),
     };
 
-    const [total, rows] = await prisma.$transaction([
-      prisma.card.count({ where }),
-      prisma.card.findMany({
-        where,
-        include: {
-          creature: true,
-          rarity: true,
-          collection: true,
-          _count: { select: { variants: true } },
+    const rows = await prisma.card.findMany({
+      where,
+      include: {
+        creature: true,
+        rarity: true,
+        collection: true,
+        variants: {
+          include: { variant: true },
+          orderBy: { variant: { order: "asc" } },
         },
-        orderBy: [{ collectionId: "asc" }, { number: "asc" }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-    ]);
+      },
+      orderBy: [{ collectionId: "asc" }, { number: "asc" }],
+    });
 
-    const cards = rows.map((c) => ({
-      id: c.id,
-      code: c.code,
-      number: c.number,
-      isSecret: c.isSecret,
-      creature: {
-        id: c.creature.id,
-        name: c.creature.name,
-        species: c.creature.species,
-        biome: c.creature.biome,
-      },
-      rarity: {
-        code: c.rarity.code,
-        name: c.rarity.name,
-        color: c.rarity.color,
-      },
-      collection: { code: c.collection.code, name: c.collection.name },
-      variantCount: c._count.variants,
-    }));
+    const search = query.search?.trim().toLowerCase();
+    const all: Record<string, unknown>[] = [];
+
+    for (const c of rows) {
+      const variants = c.variants.length > 0 ? c.variants : [null];
+      for (const cv of variants) {
+        const entry = {
+          id: cv ? cv.id : c.id,
+          code: cv ? `${c.code}-${cv.variant.code}` : c.code,
+          cardCode: c.code,
+          number: c.number,
+          isSecret: c.isSecret,
+          imageUrl: cv ? (cv.artUrl ?? c.imageUrl) : c.imageUrl,
+          variant: cv
+            ? { code: cv.variant.code, name: cv.variant.name }
+            : { code: "NORMAL", name: "Normal" },
+          creature: {
+            id: c.creature.id,
+            name: c.creature.name,
+            species: c.creature.species,
+            biome: c.creature.biome,
+          },
+          rarity: {
+            code: c.rarity.code,
+            name: c.rarity.name,
+            color: c.rarity.color,
+          },
+          collection: { code: c.collection.code, name: c.collection.name },
+        };
+
+        if (search) {
+          const haystack = `${c.creature.name} ${c.code} ${entry.variant?.name ?? ""}`.toLowerCase();
+          if (!haystack.includes(search)) continue;
+        }
+        all.push(entry);
+      }
+    }
+
+    const total = all.length;
+    const start = (page - 1) * limit;
+    const cards = all.slice(start, start + limit);
 
     return {
       total,

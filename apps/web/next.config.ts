@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client"],
+  allowedDevOrigins: ["host.docker.internal"],
   async rewrites() {
     return [
       {

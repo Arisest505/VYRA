@@ -21,8 +21,9 @@ export interface CollectionProgress {
 export interface OwnedCard {
   cardCode: string;
   name: string;
+  imageUrl: string | null;
   rarity: { code: string; name: string; color: string | null };
-  variant: { code: string; name: string };
+  variant: { code: string; name: string; artUrl: string | null };
   collection: { code: string; name: string };
   quantity: number;
 }

@@ -100,6 +100,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         token.role = u.role ?? "USER";
         token.username = u.username ?? null;
+        token.picture = user.image ?? null;
       }
       return token;
     },
@@ -108,6 +109,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = token.id as string;
         session.user.role = token.role as Role;
         session.user.username = (token.username as string | null) ?? null;
+        if (token.picture) {
+          session.user.image = token.picture as string;
+        }
       }
       return session;
     },
