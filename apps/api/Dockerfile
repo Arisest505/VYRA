@@ -16,4 +16,4 @@ ENV NODE_ENV=production
 WORKDIR /app/apps/api
 
 EXPOSE 4000
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "cd /app && npm run prisma:deploy -w @vyra/database && node apps/api/dist/main.js"]
