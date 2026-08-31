@@ -14,27 +14,27 @@ export class CatalogController {
   }
 
   @Get("generations")
-  listGenerations() {
-    return this.catalogService.listGenerations();
+  listGenerations(@Query("lang") lang?: string) {
+    return this.catalogService.listGenerations(lang);
   }
 
   @Get("collections")
-  listCollections() {
-    return this.catalogService.listCollections();
+  listCollections(@Query("lang") lang?: string) {
+    return this.catalogService.listCollections(lang);
   }
 
   @Get("cards")
-  listCards(@Query() query: ListCardsQueryDto) {
-    return this.catalogService.listCards(query);
+  listCards(@Query() query: ListCardsQueryDto, @Query("lang") lang?: string) {
+    return this.catalogService.listCards(query, lang);
   }
 
   @Get("cards/:code")
-  getCard(@Param("code") code: string) {
-    return this.catalogService.getCard(code);
+  getCard(@Param("code") code: string, @Query("lang") lang?: string) {
+    return this.catalogService.getCard(code, lang);
   }
 
   @Get("creatures/:id")
-  getCreature(@Param("id") id: string) {
-    return this.catalogService.getCreature(id);
+  getCreature(@Param("id") id: string, @Query("lang") lang?: string) {
+    return this.catalogService.getCreature(id, lang);
   }
 }

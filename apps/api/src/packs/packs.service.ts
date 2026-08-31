@@ -12,6 +12,7 @@ import { MissionsService } from "../missions/missions.service";
 import { RewardService } from "../rewards/rewards.service";
 import { ProgressionService } from "../progression/progression.service";
 import { DropEngineService } from "./drop-engine.service";
+import { TranslationService } from "../common/services/translation.service";
 
 @Injectable()
 export class PacksService {
@@ -22,16 +23,28 @@ export class PacksService {
     private readonly rewards: RewardService,
     private readonly achievements: AchievementsService,
     private readonly progression: ProgressionService,
+    private readonly translation: TranslationService,
   ) {}
 
-  listPacks() {
-    return prisma.pack.findMany({
+  async listPacks(lang?: string) {
+    const packs = await prisma.pack.findMany({
       where: { status: "ACTIVE" },
       orderBy: { createdAt: "asc" },
       include: {
         generation: { select: { id: true, name: true } },
       },
     });
+    if (lang === "en") {
+      return Promise.all(
+        packs.map(async (p) => ({
+          ...p,
+          name: (await this.translation.translate(p.name, "en")) ?? p.name,
+          description: p.description ? ((await this.translation.translate(p.description, "en")) ?? p.description) : p.description,
+          generation: p.generation ? { ...p.generation, name: (await this.translation.translate(p.generation.name, "en")) ?? p.generation.name } : p.generation,
+        })),
+      );
+    }
+    return packs;
   }
 
   async getPack(id: string) {

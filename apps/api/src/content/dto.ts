@@ -874,6 +874,67 @@ export class UpdateVariantDto {
   probability?: number;
 }
 
+// ── Misiones ───────────────────────────────────────────────────
+export class CreateMissionDto {
+  @IsOptional()
+  @IsString()
+  code?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  type: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  target?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  rewardPoints?: number;
+
+  @IsOptional()
+  @IsString()
+  status?: string;
+}
+
+export class UpdateMissionDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  type?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  target?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  rewardPoints?: number;
+
+  @IsOptional()
+  @IsString()
+  status?: string;
+}
+
 // ── Variantes de arte de una carta ────────────────────────────
 export class UpsertCardVariantDto {
   @IsString()

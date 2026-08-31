@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 const inputClass =
-  "w-full rounded-xl bg-white px-3 py-2.5 text-sm text-foreground ring-1 ring-border outline-none transition placeholder:text-muted focus:ring-2 focus:ring-primary/40";
+  "w-full rounded-xl bg-surface border border-border px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary/40 focus:ring-2 focus:ring-primary/20 dark:bg-white/[0.06] dark:border-white/10 dark:text-white dark:placeholder:text-white/40";
 
 export default function ForgotPasswordForm(): React.ReactElement {
   const [email, setEmail] = useState("");

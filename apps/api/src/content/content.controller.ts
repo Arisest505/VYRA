@@ -19,6 +19,7 @@ import {
   CreateEventDto,
   CreateGenerationDto,
   CreateLoreDto,
+  CreateMissionDto,
   CreateNameDto,
   CreatePackDto,
   CreateQuestionDto,
@@ -34,6 +35,7 @@ import {
   UpdateEventDto,
   UpdateGenerationDto,
   UpdateLoreDto,
+  UpdateMissionDto,
   UpdateNameDto,
   UpdatePackDto,
   UpdateQuestionDto,
@@ -361,6 +363,27 @@ export class ContentController {
   @Delete("packs/:id")
   deletePack(@Param("id") id: string) {
     return this.content.deletePack(id);
+  }
+
+  // ── Misiones ───────────────────────────────────────────────────
+  @Get("missions")
+  listMissions() {
+    return this.content.listMissions();
+  }
+
+  @Post("missions")
+  createMission(@Body() dto: CreateMissionDto) {
+    return this.content.createMission(dto);
+  }
+
+  @Patch("missions/:id")
+  updateMission(@Param("id") id: string, @Body() dto: UpdateMissionDto) {
+    return this.content.updateMission(id, dto);
+  }
+
+  @Delete("missions/:id")
+  deleteMission(@Param("id") id: string) {
+    return this.content.deleteMission(id);
   }
 
   // ── Variants (tipos de arte) ─────────────────────────────────

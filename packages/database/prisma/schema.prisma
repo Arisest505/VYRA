@@ -169,6 +169,7 @@ enum OrderStatus {
 
 enum PaymentProvider {
   MERCADOPAGO
+  PAYPAL
   STRIPE
 }
 

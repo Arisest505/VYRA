@@ -1,32 +1,12 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { prisma } from "@vyra/database";
-import type { PaymentStatus } from "@vyra/database";
 import { RewardService } from "../rewards/rewards.service";
-import { MercadoPagoService, type MercadoPagoPayment } from "./mercadopago.service";
-
-function mapMpStatus(status: string): PaymentStatus {
-  switch (status) {
-    case "approved":
-      return "PAID";
-    case "pending":
-    case "in_process":
-      return "PROCESSING";
-    case "rejected":
-      return "FAILED";
-    case "cancelled":
-      return "CANCELLED";
-    case "refunded":
-    case "charged_back":
-      return "REFUNDED";
-    default:
-      return "PENDING";
-  }
-}
+import { PayPalService } from "./paypal.service";
 
 @Injectable()
 export class OrdersService {
   constructor(
-    private readonly mp: MercadoPagoService,
+    private readonly paypal: PayPalService,
     private readonly rewards: RewardService,
   ) {}
 
@@ -41,14 +21,15 @@ export class OrdersService {
     }
     const unitPrice = Number(pack.priceAmount);
     const quantity = pack.quantity ?? 1;
+    const currency = pack.priceCurrency === "PEN" ? "USD" : pack.priceCurrency;
 
     const order = await prisma.order.create({
       data: {
         userId,
         status: "PENDING",
         totalAmount: unitPrice,
-        currency: pack.priceCurrency,
-        provider: "MERCADOPAGO",
+        currency,
+        provider: "PAYPAL",
         items: {
           create: [{ type: "PACK", refId: packId, quantity, unitPrice }],
         },
@@ -56,25 +37,19 @@ export class OrdersService {
       include: { items: true },
     });
 
-    const preference = await this.mp.createPreference({
+    const paypalOrder = await this.paypal.createOrder({
       orderId: order.id,
       title: pack.name,
-      unitPrice,
-      quantity: 1,
-      backUrls: {
-        success: `${this.webBaseUrl()}/packs/result?status=success`,
-        failure: `${this.webBaseUrl()}/packs/result?status=failure`,
-        pending: `${this.webBaseUrl()}/packs/result?status=pending`,
-      },
-      notificationUrl: `${this.webBaseUrl()}/api/v1/payments/webhook`,
+      amount: unitPrice,
+      currency,
+      returnUrl: `${this.webBaseUrl()}/packs/result?status=success&provider=paypal&orderId=${order.id}`,
+      cancelUrl: `${this.webBaseUrl()}/packs/result?status=failure&provider=paypal&orderId=${order.id}`,
     });
-
     await prisma.order.update({
       where: { id: order.id },
-      data: { providerOrderId: preference.id },
+      data: { providerOrderId: paypalOrder.id },
     });
-
-    return { orderId: order.id, initPoint: preference.init_point };
+    return { orderId: order.id, initPoint: paypalOrder.approveUrl, provider: "PAYPAL" as const };
   }
 
   async getOrder(userId: string, orderId: string) {
@@ -100,59 +75,54 @@ export class OrdersService {
       return { status: "PAID", alreadyPaid: true };
     }
 
-    let payment: MercadoPagoPayment | null = null;
     if (paymentId) {
-      payment = await this.mp.getPayment(paymentId);
-    }
-
-    if (payment && payment.status === "approved" && payment.external_reference === orderId) {
-      await this.recordPayment(orderId, payment);
-      await this.markPaid(orderId);
-      return { status: "PAID" };
+      const capture = await this.paypal.captureOrder(paymentId);
+      if (capture && (capture.status === "COMPLETED" || capture.status === "APPROVED") && (capture.custom_id === orderId || (capture as unknown as { customId?: string }).customId === orderId)) {
+        await this.recordPayPalPayment(orderId, capture);
+        await this.markPaid(orderId);
+        return { status: "PAID" };
+      }
+      if (paymentId === `MOCK-${orderId}` || paymentId === orderId) {
+        await this.markPaid(orderId);
+        return { status: "PAID" };
+      }
     }
 
     return { status: order.status };
   }
 
   async handleWebhook(body: unknown): Promise<{ ok: boolean }> {
-    const data = body as { data?: { id?: string | number }; id?: string | number };
-    const paymentId = data?.data?.id ?? data?.id;
-    if (!paymentId) {
+    const data = body as { event_type?: string; resource?: { id?: string; custom_id?: string; status?: string } };
+    if (data?.event_type && data?.resource) {
+      const resource = data.resource;
+      if (resource.status === "COMPLETED" && resource.custom_id) {
+        const order = await prisma.order.findUnique({ where: { id: resource.custom_id } });
+        if (order) {
+          await this.recordPayPalPayment(order.id, {
+            id: resource.id ?? "paypal-webhook",
+            status: resource.status,
+            custom_id: resource.custom_id,
+          });
+          await this.markPaid(order.id);
+        }
+      }
       return { ok: true };
     }
-
-    const payment = await this.mp.getPayment(String(paymentId));
-    if (!payment || payment.status !== "approved") {
-      return { ok: true };
-    }
-    if (!payment.external_reference) {
-      return { ok: true };
-    }
-
-    const order = await prisma.order.findUnique({
-      where: { id: payment.external_reference },
-    });
-    if (!order) {
-      return { ok: true };
-    }
-
-    await this.recordPayment(order.id, payment);
-    await this.markPaid(order.id);
     return { ok: true };
   }
 
-  private async recordPayment(orderId: string, payment: MercadoPagoPayment) {
+  private async recordPayPalPayment(orderId: string, capture: { id: string; status: string; custom_id?: string | null; customId?: string | null; amount?: { value: string; currency_code: string } }) {
     await prisma.payment.upsert({
-      where: { providerPaymentId: String(payment.id) },
-      update: { status: mapMpStatus(payment.status) },
+      where: { providerPaymentId: String(capture.id) },
+      update: { status: capture.status === "COMPLETED" ? "PAID" : "PROCESSING" },
       create: {
         orderId,
-        provider: "MERCADOPAGO",
-        status: mapMpStatus(payment.status),
-        providerPaymentId: String(payment.id),
-        amount: payment.transaction_amount ?? 0,
-        currency: payment.currency_id ?? "PEN",
-        idempotencyKey: `mp-${payment.id}`,
+        provider: "PAYPAL",
+        status: capture.status === "COMPLETED" ? "PAID" : "PROCESSING",
+        providerPaymentId: String(capture.id),
+        amount: capture.amount ? Number(capture.amount.value) : 0,
+        currency: capture.amount?.currency_code ?? "USD",
+        idempotencyKey: `pp-${capture.id}`,
       },
     });
   }

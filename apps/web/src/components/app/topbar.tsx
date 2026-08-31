@@ -7,26 +7,11 @@ import { Package, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OpenPackDialog } from "@/components/pack/open-pack-dialog";
 import { NotificationsBell } from "./notifications-bell";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { useI18n } from "@/i18n/context";
+import { useProfile } from "@/context/profile-context";
 import { initials, type AppUser } from "./types";
-import type { ProfileData } from "@/lib/profile";
-
-const SECTION_TITLES: Record<string, string> = {
-  "/": "Dashboard",
-  "/coleccion": "Catálogo",
-  "/cards": "Carta",
-  "/packs": "Sobres",
-  "/missions": "Misiones",
-  "/events": "Eventos",
-  "/collection": "Colección",
-  "/inventory": "Inventario",
-  "/rankings": "Rankings",
-  "/achievements": "Logros",
-  "/lore": "Lore",
-  "/profile": "Perfil",
-  "/recompensas": "Recompensas",
-  "/tienda": "Tienda",
-  "/admin": "Admin",
-};
 
 interface OwnedPack {
   refId: string;
@@ -46,14 +31,34 @@ function useClock(): Date | null {
 
 export function Topbar({ user }: { user: AppUser | null }): React.ReactElement {
   const pathname = usePathname();
+  const { t, locale } = useI18n();
+  const { profile } = useProfile();
   const now = useClock();
-  const [profile, setProfile] = useState<ProfileData | null>(null);
   const [packs, setPacks] = useState<OwnedPack[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [opening, setOpening] = useState<OwnedPack | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const displayName = user?.username ?? "Visitante";
+  const displayName = profile?.username ?? user?.username ?? t.app.topbar.guest;
+
+  const SECTION_TITLES: Record<string, string> = {
+    "/dashboard": "Dashboard",
+    "/": "Dashboard",
+    "/coleccion": t.app.sidebar.catalog,
+    "/cards": "Carta",
+    "/packs": t.app.sidebar.packs,
+    "/missions": t.app.sidebar.missions,
+    "/events": t.app.sidebar.events,
+    "/collection": t.app.sidebar.collection,
+    "/inventory": t.app.sidebar.inventory,
+    "/rankings": t.app.sidebar.rankings,
+    "/achievements": t.app.sidebar.achievements,
+    "/lore": t.app.sidebar.lore,
+    "/profile": t.app.sidebar.profile,
+    "/recompensas": t.app.sidebar.rewards,
+    "/tienda": t.app.sidebar.shop,
+    "/admin": t.app.sidebar.admin,
+  };
 
   const loadPacks = async (): Promise<void> => {
     const res = await fetch("/api/v1/inventory");
@@ -65,13 +70,14 @@ export function Topbar({ user }: { user: AppUser | null }): React.ReactElement {
 
   useEffect(() => {
     if (!user) return;
-    fetch("/api/v1/profile")
-      .then((r) => (r.ok ? (r.json() as Promise<ProfileData>) : null))
-      .then((p) => {
-        if (p) setProfile(p);
-      })
-      .catch(() => undefined);
     loadPacks();
+    const handler = () => loadPacks();
+    window.addEventListener("vyra:profile-updated", handler);
+    window.addEventListener("vyra:inventory-updated", handler);
+    return () => {
+      window.removeEventListener("vyra:profile-updated", handler);
+      window.removeEventListener("vyra:inventory-updated", handler);
+    };
   }, [user]);
 
   useEffect(() => {
@@ -88,13 +94,13 @@ export function Topbar({ user }: { user: AppUser | null }): React.ReactElement {
     key === "/" ? pathname === "/" : pathname.startsWith(key),
   );
 
-  const date = now?.toLocaleDateString("es-ES", {
+  const date = now?.toLocaleDateString(locale === "es" ? "es-ES" : "en-US", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   });
-  const time = now?.toLocaleTimeString("es-ES", {
+  const time = now?.toLocaleTimeString(locale === "es" ? "es-ES" : "en-US", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
@@ -121,12 +127,14 @@ export function Topbar({ user }: { user: AppUser | null }): React.ReactElement {
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input
           type="text"
-          placeholder="Buscar cartas, sobres, criaturas…"
+          placeholder={t.app.topbar.search}
           className="glass h-11 w-full rounded-full pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted focus:ring-2 focus:ring-primary/40"
         />
       </div>
 
       <div className="flex items-center gap-3 md:justify-end">
+        <ThemeToggle variant="ghost" />
+        <LanguageSwitcher variant="ghost" />
         <div className="hidden text-right lg:block">
           <p className="text-xs font-medium text-muted">{date}</p>
           <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
@@ -152,12 +160,12 @@ export function Topbar({ user }: { user: AppUser | null }): React.ReactElement {
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-border bg-white shadow-xl">
+              <div className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-border bg-surface shadow-xl dark:bg-[#1a1a2e]">
                 <p className="border-b border-border px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted">
-                  Mis sobres
+                  {t.app.topbar.myPacks}
                 </p>
                 {packs.length === 0 ? (
-                  <p className="px-4 py-4 text-sm text-muted">No tienes sobres.</p>
+                  <p className="px-4 py-4 text-sm text-muted">{t.app.topbar.noPacks}</p>
                 ) : (
                   <div className="max-h-72 overflow-y-auto">
                     {packs.map((p) => (
@@ -177,7 +185,7 @@ export function Topbar({ user }: { user: AppUser | null }): React.ReactElement {
                           }}
                           className="rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-primary/90"
                         >
-                          Abrir
+                          {t.app.topbar.open}
                         </button>
                       </div>
                     ))}

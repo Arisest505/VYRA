@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, ShoppingBag, Trophy, X } from "lucide-react";
 import { useToast } from "@/components/dashboard/toast";
+import { useProfile } from "@/context/profile-context";
 import type { CosmeticItem } from "@/lib/profile";
 import { AvatarFrame } from "./avatar-frame";
 import { AnimatedTitle } from "./animated-title";
@@ -19,43 +20,26 @@ const CATEGORIES = [
 ];
 
 export function CosmeticShop(): React.ReactElement {
-  const [cosmetics, setCosmetics] = useState<CosmeticItem[]>([]);
-  const [points, setPoints] = useState<number | null>(null);
-  const [username, setUsername] = useState<string>("Coleccionista");
+  const { cosmetics, points, profile, equip: equipCtx, buy: buyCtx } = useProfile();
+  const username = profile?.username ?? "Coleccionista";
   const [preview, setPreview] = useState<CosmeticItem | null>(null);
   const { showToast } = useToast();
 
-  const load = useCallback(async () => {
-    const [c, b, p] = await Promise.all([
-      fetch("/api/v1/cosmetics").then((r) => r.json()),
-      fetch("/api/v1/economy/balance").then((r) => r.json()),
-      fetch("/api/v1/profile").then((r) => r.json()),
-    ]);
-    setCosmetics(c as CosmeticItem[]);
-    setPoints((b as { points: number }).points);
-    setUsername((p as { username: string | null }).username ?? "Coleccionista");
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
   async function buy(item: CosmeticItem): Promise<void> {
-    const res = await fetch(`/api/v1/cosmetics/${item.id}/buy`, { method: "POST" });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) {
+    const ok = await buyCtx(item);
+    if (ok) {
       showToast({ title: "Cosmético adquirido", subtitle: item.name });
-      load();
     } else {
-      showToast({ title: "No se pudo comprar", subtitle: data.message ?? "Puntos insuficientes" });
+      showToast({ title: "No se pudo comprar", subtitle: "Puntos insuficientes" });
     }
   }
 
   async function equip(item: CosmeticItem): Promise<void> {
-    const res = await fetch(`/api/v1/cosmetics/${item.id}/equip`, { method: "POST" });
-    if (res.ok) {
+    try {
+      await equipCtx(item);
       showToast({ title: "Cosmético equipado", subtitle: item.name });
-      load();
+    } catch {
+      showToast({ title: "No se pudo equipar", subtitle: item.name });
     }
   }
 

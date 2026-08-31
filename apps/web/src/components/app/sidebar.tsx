@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n/context";
+import { useProfile } from "@/context/profile-context";
 import {
   Award,
   BookOpen,
@@ -23,55 +24,42 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { VyraLogo } from "@/components/profile/vyra-logo";
 import { ProfilePreview, type ProfilePreviewData } from "@/components/profile/profile-preview";
 import { LevelBorderWrap } from "@/components/profile/level-border";
 import { initials, isAdminRole, type AppUser } from "./types";
-import type { ProfileData } from "@/lib/profile";
 
 interface NavItem {
   href: string;
-  label: string;
+  key: string;
   icon: LucideIcon;
   auth?: boolean;
   admin?: boolean;
 }
 
 const NAV: NavItem[] = [
-  { href: "/", label: "Inicio", icon: Home },
-  { href: "/coleccion", label: "Catálogo", icon: LayoutGrid },
-  { href: "/packs", label: "Sobres", icon: Package, auth: true },
-  { href: "/missions", label: "Misiones", icon: Target, auth: true },
-  { href: "/events", label: "Eventos", icon: CalendarDays, auth: true },
-  { href: "/collection", label: "Colección", icon: Layers, auth: true },
-  { href: "/inventory", label: "Inventario", icon: Box, auth: true },
-  { href: "/rankings", label: "Rankings", icon: Trophy },
-  { href: "/achievements", label: "Logros", icon: Award, auth: true },
-  { href: "/recompensas", label: "Recompensas", icon: Gift, auth: true },
-  { href: "/tienda", label: "Tienda", icon: ShoppingCart, auth: true },
-  { href: "/lore", label: "Lore", icon: BookOpen },
-  { href: "/profile", label: "Perfil", icon: UserRound, auth: true },
-  { href: "/admin", label: "Admin", icon: Shield, admin: true },
+  { href: "/dashboard", key: "home", icon: Home },
+  { href: "/coleccion", key: "catalog", icon: LayoutGrid },
+  { href: "/packs", key: "packs", icon: Package, auth: true },
+  { href: "/missions", key: "missions", icon: Target, auth: true },
+  { href: "/events", key: "events", icon: CalendarDays, auth: true },
+  { href: "/collection", key: "collection", icon: Layers, auth: true },
+  { href: "/inventory", key: "inventory", icon: Box, auth: true },
+  { href: "/rankings", key: "rankings", icon: Trophy },
+  { href: "/achievements", key: "achievements", icon: Award, auth: true },
+  { href: "/recompensas", key: "rewards", icon: Gift, auth: true },
+  { href: "/tienda", key: "shop", icon: ShoppingCart, auth: true },
+  { href: "/lore", key: "lore", icon: BookOpen },
+  { href: "/profile", key: "profile", icon: UserRound, auth: true },
+  { href: "/admin", key: "admin", icon: Shield, admin: true },
 ];
 
 export function Sidebar({ user }: { user: AppUser | null }): React.ReactElement {
   const pathname = usePathname();
-  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const { t } = useI18n();
+  const { profile } = useProfile();
   const isAdmin = user ? isAdminRole(user.role) : false;
-
-  useEffect(() => {
-    if (!user) return;
-    let active = true;
-    fetch("/api/v1/profile")
-      .then((r) => (r.ok ? (r.json() as Promise<ProfileData>) : null))
-      .then((p) => {
-        if (active) setProfile(p);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [user]);
 
   const items = NAV.filter((item) => {
     if (item.admin) return isAdmin;
@@ -84,7 +72,7 @@ export function Sidebar({ user }: { user: AppUser | null }): React.ReactElement 
 
   const previewData: ProfilePreviewData | null = profile
     ? {
-        username: profile.username ?? user?.username ?? "Coleccionista",
+        username: profile.username ?? user?.username ?? t.app.sidebar.visitor,
         avatar: profile.equipment.avatar?.imageUrl ?? profile.image,
         frame: profile.equipment.frame?.imageUrl,
         background: profile.equipment.background?.imageUrl,
@@ -118,12 +106,12 @@ export function Sidebar({ user }: { user: AppUser | null }): React.ReactElement 
 
         {profile && (
           <LevelBorderWrap border={profile.levelBorder?.imageUrl}>
-            <div className="flex flex-col items-center rounded-lg bg-white/85 px-2 py-1 text-center shadow-sm">
+            <div className="flex flex-col items-center rounded-lg bg-white/85 px-2 py-1 text-center shadow-sm dark:bg-white/10">
               <span className="text-[10px] font-bold leading-none text-foreground">
-                Nv {profile.level}
+                {t.app.sidebar.level} {profile.level}
               </span>
               <span className="mt-0.5 text-[10px] font-semibold leading-none text-[#b8961e]">
-                {profile.points.toLocaleString()} pts
+                {profile.points.toLocaleString()} {t.app.sidebar.points}
               </span>
             </div>
           </LevelBorderWrap>
@@ -141,21 +129,22 @@ export function Sidebar({ user }: { user: AppUser | null }): React.ReactElement 
       <nav className="flex max-h-[52vh] flex-col gap-1.5 overflow-y-auto">
         {items.map((item) => {
           const Icon = item.icon;
+          const label = (t.app.sidebar as Record<string, string>)[item.key] ?? item.key;
           const active =
-            item.href === "/"
-              ? pathname === "/"
+            item.href === "/dashboard"
+              ? pathname === "/dashboard" || pathname === "/"
               : pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
               key={item.href}
               href={item.href}
-              title={item.label}
-              aria-label={item.label}
+              title={label}
+              aria-label={label}
               className={cn(
                 "group relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all",
                 active
                   ? "bg-accent text-[#072a26] shadow-[0_6px_16px_rgba(130,233,222,0.5)]"
-                  : "text-muted hover:bg-white/70 hover:text-foreground",
+                  : "text-muted hover:bg-white/70 hover:text-foreground dark:hover:bg-white/10",
               )}
             >
               <Icon className="h-5 w-5" />
@@ -170,20 +159,21 @@ export function Sidebar({ user }: { user: AppUser | null }): React.ReactElement 
       <div className="mt-auto flex flex-col gap-2">
         <div className="h-px w-9 bg-border" />
         {user ? (
-          <button
-            type="button"
+          <Button
+            variant="destructive"
+            size="icon"
             onClick={() => signOut({ callbackUrl: "/" })}
-            title="Cerrar sesión"
-            aria-label="Cerrar sesión"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl text-muted transition-all hover:bg-red-500/10 hover:text-red-500"
+            title={t.app.sidebar.logout}
+            aria-label={t.app.sidebar.logout}
+            className="h-11 w-11 rounded-2xl shadow-[0_4px_12px_rgba(239,68,68,0.25)] hover:shadow-[0_8px_20px_rgba(239,68,68,0.35)]"
           >
             <LogOut className="h-5 w-5" />
-          </button>
+          </Button>
         ) : (
           <Link
             href="/login"
-            title="Iniciar sesión"
-            aria-label="Iniciar sesión"
+            title={t.app.sidebar.login}
+            aria-label={t.app.sidebar.login}
             className="flex h-11 w-11 items-center justify-center rounded-2xl text-muted transition-all hover:bg-primary/10 hover:text-primary"
           >
             <UserRound className="h-5 w-5" />

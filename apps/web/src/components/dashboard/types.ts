@@ -4,4 +4,5 @@ export interface FeaturedCard {
   rarityCode: string;
   rarityColor: string | null;
   imageUrl: string | null;
+  variantCode?: string | null;
 }

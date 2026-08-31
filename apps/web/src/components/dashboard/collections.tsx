@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronRight, Layers } from "lucide-react";
+import { useI18n } from "@/i18n/context";
 import type { CatalogCollection } from "@/lib/catalog";
 
 export function CollectionsWidget({
@@ -7,24 +10,25 @@ export function CollectionsWidget({
 }: {
   collections: CatalogCollection[];
 }): React.ReactElement {
+  const { t } = useI18n();
   return (
     <section className="glass-card rounded-[2rem] p-6">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-sm font-bold uppercase tracking-[0.25em] text-foreground">
-          Colecciones
+          {t.dashboard.collections}
         </h2>
         <Link
           href="/coleccion"
           className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition hover:text-primary/80"
         >
-          Ver más
+          {t.dashboard.viewMore}
           <ChevronRight className="h-4 w-4" />
         </Link>
       </div>
 
       {collections.length === 0 ? (
         <p className="mt-5 rounded-2xl bg-white/60 p-6 text-center text-sm text-muted">
-          No hay colecciones activas.
+          {t.dashboard.noCollections}
         </p>
       ) : (
         <div className="mt-5 flex flex-col gap-3">
@@ -42,7 +46,7 @@ export function CollectionsWidget({
                   {collection.name}
                 </p>
                 <p className="text-xs text-muted">
-                  {collection._count.cards} cartas
+                  {collection._count.cards} {t.dashboard.cardCount}
                 </p>
               </div>
               <ChevronRight className="h-4 w-4 text-muted transition group-hover:text-primary" />

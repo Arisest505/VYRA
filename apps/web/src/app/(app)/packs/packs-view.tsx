@@ -1,21 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Gift, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/context";
 import type { PackSummary } from "@/lib/packs";
 
 export function PacksView(): React.ReactElement {
+  const { t, locale } = useI18n();
+  const router = useRouter();
   const [packs, setPacks] = useState<PackSummary[]>([]);
   const [claimMsg, setClaimMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/v1/packs");
+    const res = await fetch(`/api/v1/packs?lang=${locale}`);
     setPacks((await res.json()) as PackSummary[]);
     setLoading(false);
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     load();
@@ -26,15 +30,19 @@ export function PacksView(): React.ReactElement {
     const res = await fetch("/api/v1/packs/daily/claim", { method: "POST" });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      setClaimMsg(`¡Sobre diario reclamado! (${data.pack?.name})`);
+      setClaimMsg(`${t.dashboard.pages.claimed} (${data.pack?.name})`);
       load();
+      router.refresh();
     } else {
-      setClaimMsg(data.message ?? "No se pudo reclamar el sobre diario.");
+      setClaimMsg(data.message ?? t.dashboard.pages.errorOrder);
     }
   }
 
+  const [buying, setBuying] = useState<string | null>(null);
+
   async function buy(packId: string): Promise<void> {
     setError(null);
+    setBuying(packId);
     const res = await fetch("/api/v1/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -44,18 +52,22 @@ export function PacksView(): React.ReactElement {
     if (res.ok && data.initPoint) {
       window.location.href = data.initPoint;
     } else {
-      setError(data.message ?? "No se pudo crear la orden de compra.");
+      setError(data.message ?? t.dashboard.pages.errorOrder);
+      setBuying(null);
     }
   }
 
   if (loading) {
-    return <div className="animate-pulse py-20 text-center text-muted">Cargando…</div>;
+    return <div className="animate-pulse py-20 text-center text-muted">{t.dashboard.pages.loading}</div>;
   }
 
   const generations: { id: string; name: string }[] = [];
   for (const pack of packs) {
-    const gen = pack.generation ?? { id: pack.generationId ?? "other", name: "Otras" };
-    if (!generations.some((g) => g.id === gen.id)) generations.push(gen);
+    const genName = pack.generation?.name ?? "Otras";
+    // DB auto-translation for generation names
+    const translatedGen = genName === "Otras" ? (t.dashboard.pages.packsSubtitle === "Packs" ? "Others" : "Otras") : genName;
+    const gen = pack.generation ?? { id: pack.generationId ?? "other", name: translatedGen };
+    if (!generations.some((g) => g.id === gen.id)) generations.push({ id: gen.id, name: translatedGen });
   }
 
   return (
@@ -63,15 +75,15 @@ export function PacksView(): React.ReactElement {
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-            Sobres
+            {t.dashboard.pages.packsSubtitle}
           </span>
           <h1 className="font-display text-4xl font-bold text-foreground md:text-5xl">
-            Colecciona sobres
+            {t.dashboard.pages.packsTitle}
           </h1>
         </div>
         <Button onClick={claimDaily}>
           <Gift className="h-4 w-4" />
-          Reclamar sobre diario
+          {t.dashboard.pages.claimDaily}
         </Button>
       </div>
 
@@ -91,7 +103,13 @@ export function PacksView(): React.ReactElement {
         const genPacks = packs.filter((p) => (p.generation?.id ?? p.generationId ?? "other") === gen.id);
         if (genPacks.length === 0) return null;
         return (
-          <PackCarousel key={gen.id} title={gen.name} packs={genPacks} onBuy={buy} />
+          <PackCarousel
+            key={gen.id}
+            title={gen.name}
+            packs={genPacks}
+            onBuy={(id) => buy(id)}
+            buying={buying}
+          />
         );
       })}
     </div>
@@ -102,11 +120,14 @@ function PackCarousel({
   title,
   packs,
   onBuy,
+  buying,
 }: {
   title: string;
   packs: PackSummary[];
   onBuy: (id: string) => void;
+  buying: string | null;
 }): React.ReactElement {
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
 
   function scroll(dir: number): void {
@@ -154,7 +175,7 @@ function PackCarousel({
               <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/60 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3">
                 <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-white">
-                  {pack.quantity > 1 ? `${pack.quantity} sobres` : "1 sobre"}
+                  {pack.quantity > 1 ? `${pack.quantity} ${t.dashboard.pages.packs}` : `1 ${t.dashboard.pages.packSingular}`}
                 </span>
                 <span className="font-display text-xl font-black text-white">
                   ${pack.priceAmount}
@@ -163,9 +184,9 @@ function PackCarousel({
             </div>
             <div className="p-3">
               <h3 className="truncate text-sm font-semibold text-foreground">{pack.name}</h3>
-              <p className="mt-0.5 text-xs text-muted">{pack.cardCount} cartas por sobre</p>
-              <Button className="mt-3 w-full" size="sm" onClick={() => onBuy(pack.id)}>
-                Comprar
+              <p className="mt-0.5 text-xs text-muted">{pack.cardCount} {t.dashboard.pages.cardsPerPack}</p>
+              <Button className="mt-3 w-full" size="sm" onClick={() => onBuy(pack.id)} disabled={buying === pack.id}>
+                {buying === pack.id ? "..." : t.dashboard.pages.buy}
               </Button>
             </div>
           </div>

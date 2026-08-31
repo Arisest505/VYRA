@@ -659,6 +659,46 @@ export class ContentService {
     });
   }
 
+  // ── Misiones ───────────────────────────────────────────────────
+  listMissions() {
+    return prisma.mission.findMany({
+      orderBy: { createdAt: "asc" },
+      include: { _count: { select: { progresses: true } } },
+    });
+  }
+
+  async createMission(dto: import("./dto").CreateMissionDto) {
+    const code = dto.code ?? this.generateCode("MSN");
+    await this.ensureUnique("mission", code);
+    return prisma.mission.create({
+      data: {
+        code,
+        name: dto.name,
+        description: dto.description,
+        type: (dto.type as import("@vyra/database").MissionType) ?? "CUSTOM",
+        objective: { target: dto.target ?? 1 },
+        rewardPoints: dto.rewardPoints ?? 0,
+        status: (dto.status as import("@vyra/database").PublishStatus) ?? "DRAFT",
+      },
+    });
+  }
+
+  async updateMission(id: string, dto: import("./dto").UpdateMissionDto) {
+    await this.ensureExists("mission", id);
+    const data: Record<string, unknown> = {};
+    if (dto.name !== undefined) data.name = dto.name;
+    if (dto.description !== undefined) data.description = dto.description;
+    if (dto.type !== undefined) data.type = dto.type as import("@vyra/database").MissionType;
+    if (dto.target !== undefined) data.objective = { target: dto.target };
+    if (dto.rewardPoints !== undefined) data.rewardPoints = dto.rewardPoints;
+    if (dto.status !== undefined) data.status = dto.status as import("@vyra/database").PublishStatus;
+    return prisma.mission.update({ where: { id }, data });
+  }
+
+  async deleteMission(id: string) {
+    return this.safeDelete(() => prisma.mission.delete({ where: { id } }));
+  }
+
   // ── Helpers ──────────────────────────────────────────────────
   private generateCode(prefix: string): string {
     return `${prefix}-${randomUUID().slice(0, 8).toUpperCase()}`;

@@ -2,6 +2,7 @@
 
 import { CollectibleCard } from "@/components/card/collectible-card";
 import { Section } from "./section";
+import { useI18n } from "@/i18n/context";
 import type { LandingCard } from "./types";
 
 export function CardShowcase({
@@ -9,11 +10,12 @@ export function CardShowcase({
 }: {
   cards: LandingCard[];
 }): React.ReactElement {
+  const { t } = useI18n();
   return (
     <Section
-      eyebrow="Cartas"
-      title="Criaturas legendarias te esperan."
-      description="Criaturas y cartas son entidades distintas. Cada carta tiene código, rareza, variante y arte únicos."
+      eyebrow={t.showcase.eyebrow}
+      title={t.showcase.title}
+      description={t.showcase.desc}
     >
       <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {cards.map((card) => (
@@ -23,6 +25,7 @@ export function CardShowcase({
             code={card.code}
             rarityCode={card.rarityCode}
             color={card.rarityColor}
+            image={card.imageUrl ?? null}
           />
         ))}
       </div>

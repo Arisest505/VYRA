@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CollectibleCard } from "@/components/card/collectible-card";
+import { useI18n } from "@/i18n/context";
 import type { FeaturedCard } from "./types";
 
 export function HeroBanner({ cards }: { cards: FeaturedCard[] }): React.ReactElement {
+  const { t } = useI18n();
   const showcase = cards.slice(0, 3);
 
   return (
@@ -24,22 +28,21 @@ export function HeroBanner({ cards }: { cards: FeaturedCard[] }): React.ReactEle
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
             <Sparkles className="h-3.5 w-3.5" />
-            Universo coleccionable
+            {t.dashboard.heroBadge}
           </span>
           <h1 className="mt-5 font-display text-4xl font-black leading-[1.05] tracking-tight md:text-5xl">
-            Colecciona el
+            {t.dashboard.heroTitle1}
             <br />
             <span className="text-accent drop-shadow-[0_2px_12px_rgba(130,233,222,0.5)]">
-              universo VYRA.
+              {t.dashboard.heroTitle2}
             </span>
           </h1>
           <p className="mt-4 max-w-md text-base text-white/85">
-            Abre sobres, descubre criaturas legendarias, completa colecciones y
-            escribe tu historia en el lore.
+            {t.dashboard.heroDesc}
           </p>
           <Link href="/coleccion" className="mt-7 inline-block">
             <Button variant="mint" size="lg">
-              Explorar catálogo
+              {t.dashboard.heroCta}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>

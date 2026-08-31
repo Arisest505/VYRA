@@ -55,6 +55,18 @@ export const PACK_STATUS = ["DRAFT", "SCHEDULED", "ACTIVE", "ARCHIVED"];
 
 export const CURRENCIES = ["USD", "PEN"];
 
+export const MISSION_TYPES = [
+  "OPEN_PACKS",
+  "DISCOVER_CARDS",
+  "VISIT_LORE",
+  "COMPLETE_COLLECTION",
+  "ANSWER_QUESTION",
+  "LOGIN",
+  "CUSTOM",
+];
+
+export const MISSION_STATUS = ["DRAFT", "REVIEW", "SCHEDULED", "ACTIVE", "COMPLETED", "ARCHIVED"];
+
 export function toOptions(values: string[]): { value: string; label: string }[] {
   return values.map((v) => ({ value: v, label: v }));
 }

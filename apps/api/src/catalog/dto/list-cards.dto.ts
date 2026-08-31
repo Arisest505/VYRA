@@ -1,11 +1,5 @@
 import { Type } from "class-transformer";
-import {
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-} from "class-validator";
+import { IsIn, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
 
 export class ListCardsQueryDto {
   @IsOptional()
@@ -36,4 +30,9 @@ export class ListCardsQueryDto {
   @Min(1)
   @Max(100)
   limit?: number;
+
+  @IsOptional()
+  @IsString()
+  @IsIn(["en", "es"])
+  lang?: string;
 }

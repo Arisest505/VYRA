@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProfilePreview, type ProfilePreviewData } from "@/components/profile/profile-preview";
-import type { ProfileData, CosmeticItem } from "@/lib/profile";
+import { useProfile } from "@/context/profile-context";
 
 const TYPE_LABELS: Record<string, string> = {
   AVATAR: "Avatar",
@@ -17,32 +17,18 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export function ProfileView(): React.ReactElement {
-  const [profile, setProfile] = useState<ProfileData | null>(null);
-  const [cosmetics, setCosmetics] = useState<CosmeticItem[]>([]);
+  const { profile, cosmetics, equip: equipCtx } = useProfile();
   const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    const [p, c] = await Promise.all([
-      fetch("/api/v1/profile").then((r) => r.json()),
-      fetch("/api/v1/cosmetics").then((r) => r.json()),
-    ]);
-    setProfile(p);
-    setCosmetics(c);
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   async function equip(id: string): Promise<void> {
     setError(null);
-    const res = await fetch(`/api/v1/cosmetics/${id}/equip`, { method: "POST" });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.message ?? "No se pudo equipar.");
-      return;
+    const item = cosmetics.find((c) => c.id === id);
+    if (!item) return;
+    try {
+      await equipCtx(item);
+    } catch {
+      setError("No se pudo equipar.");
     }
-    load();
   }
 
   if (!profile) {

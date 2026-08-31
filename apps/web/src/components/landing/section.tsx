@@ -29,7 +29,7 @@ export function Section({
             {eyebrow}
           </span>
         )}
-        <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-5xl">
+        <h2 className="font-display text-3xl font-bold tracking-tight text-foreground dark:text-white md:text-5xl">
           {title}
         </h2>
         {description && (

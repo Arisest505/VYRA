@@ -2,6 +2,7 @@ export interface LoreChapterSummary {
   id: string;
   code: string;
   title: string;
+  content?: string;
   coverUrl: string | null;
   order: number;
   publishedAt: string | null;

@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from "@nestjs/common";
+import { Controller, Get, Param, Query } from "@nestjs/common";
 import { Public } from "../common/decorators/public.decorator";
 import { LoreService } from "./lore.service";
 
@@ -8,12 +8,12 @@ export class LoreController {
   constructor(private readonly loreService: LoreService) {}
 
   @Get()
-  listChapters() {
-    return this.loreService.listChapters();
+  listChapters(@Query("lang") lang?: string) {
+    return this.loreService.listChapters(lang);
   }
 
   @Get(":id")
-  getChapter(@Param("id") id: string) {
-    return this.loreService.getChapter(id);
+  getChapter(@Param("id") id: string, @Query("lang") lang?: string) {
+    return this.loreService.getChapter(id, lang);
   }
 }

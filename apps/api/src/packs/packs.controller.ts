@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import { Public } from "../common/decorators/public.decorator";
 import type { AuthenticatedUser } from "../common/types";
@@ -11,13 +11,13 @@ export class PacksController {
 
   @Public()
   @Get()
-  listPacks() {
-    return this.packsService.listPacks();
+  listPacks(@Query("lang") lang?: string) {
+    return this.packsService.listPacks(lang);
   }
 
   @Public()
   @Get(":id")
-  getPack(@Param("id") id: string) {
+  getPack(@Param("id") id: string, @Query("lang") _lang?: string) {
     return this.packsService.getPack(id);
   }
 

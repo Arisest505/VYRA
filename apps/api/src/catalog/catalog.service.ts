@@ -1,27 +1,50 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { prisma } from "@vyra/database";
 import type { Prisma } from "@vyra/database";
+import { TranslationService } from "../common/services/translation.service";
 import type { ListCardsQueryDto } from "./dto/list-cards.dto";
 
 @Injectable()
 export class CatalogService {
+  constructor(private readonly translation: TranslationService) {}
+
   listRarities() {
     return prisma.rarity.findMany({ orderBy: { order: "asc" } });
   }
 
-  listGenerations() {
-    return prisma.generation.findMany({ orderBy: { order: "asc" } });
+  async listGenerations(lang?: string) {
+    const gens = await prisma.generation.findMany({ orderBy: { order: "asc" } });
+    if (lang === "en") {
+      return Promise.all(
+        gens.map(async (g) => ({
+          ...g,
+          name: (await this.translation.translate(g.name, "en")) ?? g.name,
+          description: g.description ? ((await this.translation.translate(g.description, "en")) ?? g.description) : g.description,
+        })),
+      );
+    }
+    return gens;
   }
 
-  listCollections() {
-    return prisma.collection.findMany({
+  async listCollections(lang?: string) {
+    const cols = await prisma.collection.findMany({
       where: { status: "ACTIVE" },
       orderBy: { createdAt: "asc" },
       include: { _count: { select: { cards: true } } },
     });
+    if (lang === "en") {
+      return Promise.all(
+        cols.map(async (c) => ({
+          ...c,
+          name: (await this.translation.translate(c.name, "en")) ?? c.name,
+          description: c.description ? ((await this.translation.translate(c.description, "en")) ?? c.description) : c.description,
+        })),
+      );
+    }
+    return cols;
   }
 
-  async listCards(query: ListCardsQueryDto) {
+  async listCards(query: ListCardsQueryDto, lang?: string) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 24;
 
@@ -84,6 +107,18 @@ export class CatalogService {
       }
     }
 
+    if (lang === "en") {
+      for (const e of all as Array<Record<string, unknown>>) {
+        const ce = (e as { creature: { biome: string | null }; collection: { name: string } });
+        if (ce.creature?.biome) {
+          ce.creature.biome = (await this.translation.translate(ce.creature.biome, "en")) ?? ce.creature.biome;
+        }
+        if (ce.collection?.name) {
+          ce.collection.name = (await this.translation.translate(ce.collection.name, "en")) ?? ce.collection.name;
+        }
+      }
+    }
+
     const total = all.length;
     const start = (page - 1) * limit;
     const cards = all.slice(start, start + limit);
@@ -97,7 +132,7 @@ export class CatalogService {
     };
   }
 
-  async getCard(code: string) {
+  async getCard(code: string, lang?: string) {
     const card = await prisma.card.findUnique({
       where: { code },
       include: {
@@ -114,10 +149,20 @@ export class CatalogService {
     if (!card) {
       throw new NotFoundException("Carta no encontrada");
     }
+    if (lang === "en") {
+      if (card.creature.biome) card.creature.biome = (await this.translation.translate(card.creature.biome, "en")) ?? card.creature.biome;
+      if (card.creature.description) card.creature.description = (await this.translation.translate(card.creature.description, "en")) ?? card.creature.description;
+      if (card.creature.behavior) card.creature.behavior = (await this.translation.translate(card.creature.behavior, "en")) ?? card.creature.behavior;
+      if (card.creature.loreSummary) card.creature.loreSummary = (await this.translation.translate(card.creature.loreSummary, "en")) ?? card.creature.loreSummary;
+      if (card.collection.name) card.collection.name = (await this.translation.translate(card.collection.name, "en")) ?? card.collection.name;
+      if (card.collection.description) card.collection.description = (await this.translation.translate(card.collection.description, "en")) ?? card.collection.description;
+      if (card.generation.name) card.generation.name = (await this.translation.translate(card.generation.name, "en")) ?? card.generation.name;
+      if (card.generation.description) card.generation.description = (await this.translation.translate(card.generation.description, "en")) ?? card.generation.description;
+    }
     return card;
   }
 
-  async getCreature(id: string) {
+  async getCreature(id: string, lang?: string) {
     const creature = await prisma.creature.findUnique({
       where: { id },
       include: {
@@ -131,6 +176,13 @@ export class CatalogService {
     });
     if (!creature) {
       throw new NotFoundException("Criatura no encontrada");
+    }
+    if (lang === "en") {
+      if (creature.biome) creature.biome = (await this.translation.translate(creature.biome, "en")) ?? creature.biome;
+      if (creature.description) creature.description = (await this.translation.translate(creature.description, "en")) ?? creature.description;
+      if (creature.behavior) creature.behavior = (await this.translation.translate(creature.behavior, "en")) ?? creature.behavior;
+      if (creature.loreSummary) creature.loreSummary = (await this.translation.translate(creature.loreSummary, "en")) ?? creature.loreSummary;
+      if (creature.species) creature.species = (await this.translation.translate(creature.species, "en")) ?? creature.species;
     }
     return creature;
   }

@@ -10,7 +10,9 @@ import { CollectionProgress } from "@/components/dashboard/collection-progress";
 import { Notifications } from "@/components/dashboard/notifications";
 import type { FeaturedCard } from "@/components/dashboard/types";
 
-export default async function Home(): Promise<React.ReactElement> {
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage(): Promise<React.ReactElement> {
   const session = await auth();
   const authed = Boolean(session?.user);
 

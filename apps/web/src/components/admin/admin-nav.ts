@@ -25,6 +25,7 @@ import {
   Shapes,
   ShoppingBag,
   Sparkles,
+  Target,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -62,6 +63,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
     title: "Contenido",
     golden: false,
     items: [
+      { href: "/admin/contenido/misiones", label: "Misiones", icon: Target, color: "#0d9488" },
       { href: "/admin/contenido/cartas", label: "Cartas", icon: GalleryVerticalEnd, color: "#8b5cf6" },
       { href: "/admin/contenido/variantes", label: "Variantes de Arte", icon: Layers, color: "#22c55e" },
       { href: "/admin/contenido/sobres", label: "Sobres", icon: Package, color: "#f43f5e" },
